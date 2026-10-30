@@ -33,6 +33,5 @@ data/**
 wandb/
 experiments/**/runs/
 
-SCALETTA.md
 # run e risultati del progetto precedente
 .old/
