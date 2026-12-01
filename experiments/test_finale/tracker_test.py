@@ -1,12 +1,11 @@
 """Efficacia del tracker sui video di test, con tutto congelato sul val: P- e S- da soli alla soglia con F1 o F2 massimo
-sul val, tracker con crop con i preset F1 e F2 di ../tracking/taratura_kalman_crop (R, Q, R di S- dal val) nella
-configurazione del Pi (rescan 0, vote 0,95). Metriche sui droni per fotogramma, per fonte e totale.
+sul val, tracker con crop con i preset F1 e F2 di ../tracking/taratura_kalman_crop (R, Q, R di S- dal val) con tutti
+i parametri scelti da Optuna (rescan e vote compresi). Metriche sui droni per fotogramma, per fonte e totale.
 Servono runs/detection_test.pkl e detection_s_test.pkl (taratura_kalman/detection.py --split test [--modello S-]).
 
     .venv/bin/python experiments/test_finale/tracker_test.py
 Uscita: results/tracker_test.json e .txt.
 """
-import dataclasses
 import json
 import sys
 from pathlib import Path
@@ -42,7 +41,6 @@ def main():
             out[f"{ob} {nome} da solo ({c:g})"] = per_fonte(test[nome], c)
         par = json.loads((OC.HERE / "results" / f"kalman_crop_{ob}_val.json").read_text())["migliore"]["parametri"]
         scan, track, crop = OC.proponi(optuna.trial.FixedTrial(par), rq("val")["tutte"], rs)
-        scan, crop = dataclasses.replace(scan, vote=0.95), crop | {"rescan": 0}
         out[f"{ob} tracker {ob.upper()}"] = OC.riassunto(*OC.esegui(test["P-"], scan, track, crop))
         print(ob, "fatto", flush=True)
     for k, r in out.items():

@@ -1,0 +1,6 @@
+f2 P- da solo (0.02)         svanstrom: P 0.179 R 0.062 F1 0.092 F2 0.071 aerei 0.0204  anti_uav: P 0.283 R 0.875 F1 0.428 F2 0.617 aerei 0.0000  totale: P 0.280 R 0.702 F1 0.400 F2 0.540 aerei 0.0204
+f2 S- da solo (0.01)         svanstrom: P 0.638 R 0.309 F1 0.416 F2 0.345 aerei 0.0116  anti_uav: P 0.305 R 0.912 F1 0.457 F2 0.652 aerei 0.0000  totale: P 0.319 R 0.784 F1 0.453 F2 0.607 aerei 0.0116
+f2 tracker F2                svanstrom: P 0.471 R 0.232 F1 0.311 F2 0.259 aerei 0.0175  anti_uav: P 0.271 R 0.886 F1 0.415 F2 0.610 aerei 0.0000  totale: P 0.279 R 0.747 F1 0.406 F2 0.559 aerei 0.0175
+f1 P- da solo (0.1)          svanstrom: P 0.272 R 0.059 F1 0.096 F2 0.070 aerei 0.0166  anti_uav: P 0.617 R 0.828 F1 0.707 F2 0.775 aerei 0.0000  totale: P 0.603 R 0.665 F1 0.632 F2 0.651 aerei 0.0166
+f1 S- da solo (0.05)         svanstrom: P 0.730 R 0.297 F1 0.422 F2 0.337 aerei 0.0113  anti_uav: P 0.550 R 0.888 F1 0.679 F2 0.791 aerei 0.0000  totale: P 0.562 R 0.762 F1 0.647 F2 0.711 aerei 0.0113
+f1 tracker F1                svanstrom: P 0.614 R 0.326 F1 0.426 F2 0.360 aerei 0.0110  anti_uav: P 0.453 R 0.878 F1 0.597 F2 0.739 aerei 0.0000  totale: P 0.464 R 0.761 F1 0.576 F2 0.674 aerei 0.0110
