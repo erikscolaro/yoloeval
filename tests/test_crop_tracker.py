@@ -55,6 +55,14 @@ def test_rescan_periodico_e_dopo_un_miss():
     assert ct.step(frame_con(None), 1 / 25)[1]["mode"] == "SCAN"       # e al fotogramma dopo si riguarda tutto
 
 
+def test_tolleranza_resta_in_track_per_n_fotogrammi_vuoti():
+    ct = CropTracker(detect_finto([]), 4, Params(min_hits=2, max_age=10), rescan=0, tolleranza=2)
+    for k in range(5):
+        ct.step(frame_con(vero(k)), 1 / 25)
+    modi = [ct.step(frame_con(None), 1 / 25)[1]["mode"] for _ in range(4)]
+    assert modi == ["TRACK", "TRACK", "TRACK", "SCAN"]                 # 3 crop vuoti (age 1, 2, 3 > 2), poi SCAN
+
+
 def test_crop_fuori_dal_fotogramma_si_completa_di_grigio():
     ct = CropTracker(detect_finto([]), 4, crop=256)
     img, (x0, y0), sc = ct.cut(frame_con(None), 10, 10, 200)

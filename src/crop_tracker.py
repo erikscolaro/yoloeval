@@ -1,8 +1,8 @@
 """Tracker di Kalman con crop adattativo (docs/tracker.md, livello B): il Kalman decide dove far guardare il modello.
 
 - SCAN: il modello gira sul fotogramma intero ridotto con INTER_AREA (scan_imgsz), quando non ci sono track confermati, ogni `rescan`
-  fotogrammi, dopo un fotogramma in cui un track confermato non ha trovato detection nel suo crop, o se i track sono
-  piu' di `max_crops`.
+  fotogrammi, dopo piu' di `tolleranza` fotogrammi di fila in cui un track confermato non ha trovato detection nel suo
+  crop (0: dopo il primo), o se i track sono piu' di `max_crops`. Durante la tolleranza il crop segue la predizione.
 - TRACK: un crop quadrato per ogni track confermato, centrato sulla box predetta. Lato = box predetta + k sigma
   dell'incertezza (diagonale di P) + `ctx` di contesto, e almeno lato lungo della box / `fill` (l'oggetto occupa al
   massimo `fill` del crop); mai piu' piccolo di crop / `max_up` (niente ingrandimenti oltre `max_up`). Il crop si porta
@@ -34,14 +34,14 @@ def yolo_detect(model):
 class CropTracker:
     def __init__(self, detect, nc: int, p: Params | None = None, scan_imgsz=640, crop: int = 256, rescan: int = 30,
                  k: float = 3.0, ctx: float = 0.2, fill: float = 0.6, max_up: float = 1.0, max_crops: int = 1,
-                 max_side: float | None = 512, track: dict | None = None):
+                 max_side: float | None = 512, track: dict | None = None, tolleranza: int = 0):
         """track: Params diversi nei fotogrammi TRACK (modello dei crop), per esempio {"hi": .3, "lo": .1, "r_pos": .02}:
         il modello dei crop ha un'altra scala di confidenza e un altro errore. Il ciclo di vita resta quello di p."""
         self.detect, self.tr = detect, KalmanTracker(nc, p)
         self.p_scan = self.tr.p
         self.p_track = replace(self.p_scan, **(track or {}))
         self.scan_imgsz, self.crop, self.rescan, self.k, self.ctx = scan_imgsz, crop, rescan, k, ctx
-        self.fill, self.max_up, self.max_crops, self.max_side = fill, max_up, max_crops, max_side
+        self.fill, self.max_up, self.max_crops, self.max_side, self.tolleranza = fill, max_up, max_crops, max_side, tolleranza
         self.n, self.need_scan = 0, True
 
     def roi(self, t, dt: float) -> tuple[float, float, float]:
@@ -109,7 +109,7 @@ class CropTracker:
         dets = dets[(dets[:, 2] > dets[:, 0]) & (dets[:, 3] > dets[:, 1])]   # box rimaste solo nel grigio
         shown = self.tr.step(dets, dt)
         vivi = {t.id: t for t in self.tr.tracks}
-        # un track confermato senza detection nel suo crop (o cancellato): al prossimo fotogramma si riguarda tutto
-        self.need_scan = not scan and any(t.id not in vivi or vivi[t.id].age > 0 for t in confirmed)
+        # un track confermato senza detection nel suo crop per piu' di `tolleranza` fotogrammi (o cancellato): si riguarda tutto
+        self.need_scan = not scan and any(t.id not in vivi or vivi[t.id].age > self.tolleranza for t in confirmed)
         self.n += 1
         return shown, {"mode": "SCAN" if scan else "TRACK", "rois": rois, "dets": dets}

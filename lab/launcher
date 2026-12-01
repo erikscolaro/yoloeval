@@ -658,7 +658,7 @@ demo_pi() {  # demo sul Pi (scripts/demo_pi.sh): parametri del tracker, avvia, s
     x=$(wt --menu "Demo sul Raspberry Pi 5: Kalman con crop tarato (P- in SCAN a 640, S- su crop 256), OpenVINO fp16 4 core, video in ~/Videos/demo, finestra sul monitor HDMI del Pi (o VNC). Tasti: spazio pausa, n video dopo, q esce." 0 0 0 \
         "" "finestra su questo PC (il Pi manda solo i metadati, gira senza desktop)" \
         avvia-f2 "preset F2 (il deploy)" avvia-f2-maschera "preset F2, in SCAN solo box sopra la F1 per classe di P- (tasto m)" \
-        avvia-f1 "preset F1 (prova 445)" avvia-f1-maschera "preset F1 con la maschera" \
+        avvia-f1 "preset F1 (prova 840)" avvia-f1-maschera "preset F1 con la maschera" \
         "" "finestra sullo schermo HDMI del Pi" \
         pi-f2 "preset F2" pi-f2-maschera "preset F2 con la maschera" pi-f1 "preset F1" pi-f1-maschera "preset F1 con la maschera" \
         "" "altro" prepara "copia tutto sul Pi senza avviare: poi si avvia dal Pi (icone Demo o ~/bench/demo/avvia.sh)" parametri "vedi e cambia i parametri del tracker ($([[ ${#PAR_OVR[@]} -gt 0 ]] && echo "${#PAR_OVR[@]} cambiati: ${PAR_OVR[*]}" || echo "tutti tarati"))" \
@@ -753,8 +753,8 @@ predict_manuale() {  # modalita' pro: un modulo con tutti i campi e i valori del
       preset)
         local pre=(default "default del codice (src/tracking.py, src/crop_tracker.py)") K=experiments/tracking/taratura_kalman/results C=experiments/tracking/taratura_kalman_crop/results dir nota ob st f
         [[ $kf == kalman-crop && -f $C/kalman_crop_f2_val.json ]] && pre+=("$C/kalman_crop_f2_val.json" "Kalman con crop tarato insieme, F2 droni + vincolo, due fonti")
-        for f in $C/kalman_crop_f1_val*.json; do
-          [[ $kf == kalman-crop && -f $f ]] && pre+=("$f" "Kalman con crop tarato insieme, F1 droni + vincolo, due fonti$([[ $f == *prova* ]] && echo " (${f##*_}: ricerca in corso)")")
+        for f in $C/kalman_crop_f1_val*.json $C/kalman_crop_f1_cambi_val*.json; do
+          [[ $kf == kalman-crop && -f $f ]] && pre+=("$f" "Kalman con crop tarato insieme, F1 droni$([[ $f == *cambi* ]] && echo " + meno cambi di traccia") + vincolo, due fonti$([[ $f == *prova* ]] && echo " (${f##*_}: ricerca in corso)")")
         done
         for ob in f2 f1; do
           for st in tutte svanstrom anti_uav; do

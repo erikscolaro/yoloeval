@@ -122,26 +122,26 @@ def preset(path):
         kal = {k: b[k] for k in ("hi", "lo", "min_hits", "max_age", "show_age", "gate", "v0", "iou_dup", "vote")}
         kal |= {k: f["rq"][k] for k in ("q_pos", "q_size", "r_pos", "r_size")}
         track = {"hi": b["hi_track"], "lo": b["lo_track"], "r_pos": f["rs"]["r_pos"], "r_size": f["rs"]["r_size"]}
-        return Params(**kal), track, {k: b[k] for k in ("k", "ctx", "fill", "rescan", "max_side")}
+        return Params(**kal), track, {k: b[k] for k in PAR_CROP if k in b}
     assert j.get("parametri"), f"{path}: niente parametri (ricerca non finita?)"
     kal = {k: v for k, v in j["parametri"].items() if k != "fps"}      # taratura_kalman
     return Params(**kal), None, {}
 
 
 PAR_TRACK = {"hi_track": "hi", "lo_track": "lo"}
-PAR_CROP = ("k", "ctx", "fill", "rescan", "max_side")
+PAR_CROP = ("k", "ctx", "fill", "rescan", "max_side", "tolleranza")
 
 
 def applica_par(par, track, extra, coppie):
     """--par chiave=valore (anche piu' volte): Kalman (Params), soglie del TRACK (hi_track, lo_track) e crop
-    (k, ctx, fill, rescan, max_side); vincono sul preset."""
+    (k, ctx, fill, rescan, max_side, tolleranza); vincono sul preset."""
     track, extra, kal = dict(track or {}), dict(extra), {}
     for c in coppie or []:
         k, v = c.split("=", 1)
         if k in PAR_TRACK:
             track[PAR_TRACK[k]] = float(v)
         elif k in PAR_CROP:
-            extra[k] = int(float(v)) if k in ("rescan", "max_side") else float(v)
+            extra[k] = int(float(v)) if k in ("rescan", "max_side", "tolleranza") else float(v)
         else:
             assert hasattr(par, k), f"--par {k}: parametro sconosciuto"
             kal[k] = type(getattr(par, k))(float(v))

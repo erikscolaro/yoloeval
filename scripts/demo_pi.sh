@@ -8,7 +8,7 @@
 #                                                     "Demo ..." o ~/bench/demo/avvia.sh MODO
 #   scripts/demo_pi.sh fine                           chiude la demo e spegne il desktop: il Pi torna libero per i benchmark
 #   scripts/demo_pi.sh oc on|off|stato                overclock per un avvio (scripts/rpi5_oc.sh)
-# MODO: f2 (default, il deploy), f1 (prova 445), e f2-maschera, f1-maschera (in SCAN solo box sopra la F1 per classe di P-).
+# MODO: f2 (default, il deploy), f1 (prova 840), e f2-maschera, f1-maschera (in SCAN solo box sopra la F1 per classe di P-).
 # Sempre rescan=0 (niente SCAN periodico) e vote=0.95 (classe stabile); k=v cambia un parametro (es. min_hits=2).
 # Ogni avvio copia sul Pi programma, modelli, parametri e i video nuovi (~/bench/demo, ~/Videos/demo e demo640) e tiene il
 # lock del Pi (runs/.pi.lock) finche' la demo e' aperta. Tasti nella finestra: spazio pausa, n video dopo, m maschera, q esce.
@@ -18,7 +18,7 @@ PY=.venv/bin/python
 SCAN=artifacts/exports/yolo26w0.125_D101_e7d00a5f_640_fp16_openvino_aarch64/yolo26w0.125_D101_fp16_openvino_model
 TRACK=artifacts/exports/yolo26w0.5_D101_21d2b4bd_crop256_fp16_openvino_aarch64/yolo26w0.5_D101_fp16_openvino_model
 D=experiments/tracking/taratura_kalman_crop/results
-declare -A PRESET=([f2]=$D/kalman_crop_f2_val.json [f1]=$D/kalman_crop_f1_val_prova445.json)   # f1: prova 445, ricerca in corso
+declare -A PRESET=([f2]=$D/kalman_crop_f2_val.json [f1]=$D/kalman_crop_f1_val.json)
 SOGLIE=artifacts/weights/yolo26w0.125_D101_air_detection_all_e300_e7d00a5f/soglie_f1_val.json   # maschera: F1 per classe di P-
 R=/home/bench/bench/demo
 pi() { ssh -o ConnectTimeout=10 -o BatchMode=yes rpi5 "$@"; }
