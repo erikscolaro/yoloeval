@@ -9,7 +9,7 @@ import numpy as np
 N, WARM, CONF = 1000, 100, 0.25
 # [h, w] come conf/deploy e tools/figure_sintesi.RPIX, piu' 640x384 (720p senza cambiare le proporzioni)
 INGRESSI = {"crop128": (128, 128), "crop256": (256, 256), "crop512": (512, 512), "640": (640, 640),
-            "640x384": (384, 640), "480p": (480, 864), "720p": (736, 1280), "1080p": (1088, 1920)}
+            "640x384": (384, 640), "640x512": (512, 640), "480p": (480, 864), "720p": (736, 1280), "1080p": (1088, 1920)}
 rng = np.random.default_rng(0)
 
 

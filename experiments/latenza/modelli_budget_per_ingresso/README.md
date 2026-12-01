@@ -43,4 +43,7 @@ Mediana di 3 passate (20/11/2026), un core:
 - Il budget non toglie il resize dalla camera all'ingresso (es. 1080p → 640: `../track_costo_ritaglio`,
   `../scan_budget_720p`), né il ritaglio e il Kalman (`../track_budget_n_crop`).
 - Le latenze di 128², 256², 512², 480p, 720p e 1080p nella figura sono quelle del 4/11/2026 (testa a k=300). Per
-  rimisurarle a k=64: `FORCE=1 DEPLOY=crop128,crop256,crop512,480p,720p,1080p ../modelli_latenza_per_ingresso/rifai.sh` (rimandato).
+  rimisurarle a k=64: `FORCE=1 DEPLOY=crop128,crop256,crop512,480p,720p,1080p ../modelli_latenza_per_ingresso/rifai.sh`.
+  Non rimisurate (decisione del 01/12/2026: circa 7 h 20 min di Pi): l'ablazione su `max_det` (git `75e3856^`,
+  `experiments/deploy/max_det`) dà latenza piatta fino a k=64 e +0,5 ms a k=300, quindi sono di poco pessimistiche.
+- 01/12/2026: aggiunto l'ingresso 640x512 a `misura.py` (prima stimato); `dopo_misure_01dic.sh` lo misura in coda.
