@@ -97,6 +97,8 @@ OPT, PRUNE = "#d9531e", "#8a5d00"
 
 def _frame():
     """Piccoli multipli a passo uguale in orizzontale e in verticale (aspetto 1:1 della griglia)."""
+    if TESI and len(PRECS) == 1:
+        return _frame_tesi()
     h = 0.08 + 0.13 * max(len(PRECS) * len(RL), 3) / 3  # 0,13 per riga di pannelli con tre ingressi; minimo per titoli e assi
     fig, axs = plt.subplots(len(PRECS), len(DEPTHS), figsize=(WIDTH, h * WIDTH), sharex=True, sharey=True,
                             squeeze=False)
@@ -122,6 +124,22 @@ def _frame():
     return fig, axs
 
 
+def _frame_tesi():
+    """Una precisione: le profondità una sotto l'altra, 9 caselle larghe per riga, così i numeri stanno a 7 pt."""
+    fig, axv = plt.subplots(len(DEPTHS), 1, figsize=(WIDTH, 0.35 + len(DEPTHS) * (0.25 + 0.2 * len(RL))), sharex=True)
+    for j, (ax, d) in enumerate(zip(axv, DEPTHS)):
+        ax.grid(False)
+        ax.set_xlim(-0.6, len(WL) - 0.4); ax.set_ylim(-0.6, len(RL) - 0.4)
+        ax.set_xticks(range(len(WL)), [LETTERA[w] for w in WL], fontsize=7)
+        ax.set_yticks(range(len(RL)), [RLAB.get(r, r) for r in RL], fontsize=7)
+        ax.tick_params(length=0, colors=MUTED)
+        for sp in ax.spines.values():
+            sp.set_visible(False)
+        ax.set_title(f"{d[1:]} strati", loc="left", fontsize=8)
+    axv[-1].set_xlabel("Larghezza (modello)", fontsize=7)
+    return fig, np.array([axv])
+
+
 def _cells():
     for i, q in enumerate(PRECS):
         for j, d in enumerate(DEPTHS):
@@ -140,8 +158,12 @@ def _optimum():
     return best
 
 
+TESI = False  # --tesi: virgola decimale e, per la figura A, profondità impilate in verticale (numeri a 7 pt)
+
+
 def _num(x, f="{:.3f}"):
-    return f.format(x)  # punto decimale in tutte le figure
+    s = f.format(x)
+    return s.replace(".", ",") if TESI else s  # punto decimale fuori dalla tesi
 
 
 def _header(fig, handles, labels, title, ncol):
@@ -188,12 +210,12 @@ def figura_a(out, device, dettaglio=False, misure=None, titolo=True, budget=None
         k = 0 if t <= (1 - A_PELO) * B else 1 if t <= (1 + A_PELO) * B else 2
         _box(axs[i, j], b, a, fills[k])
         if dettaglio:
-            axs[i, j].text(b, a, _ms(t), fontsize=4.5, color=INK, ha="center", va="center")
+            axs[i, j].text(b, a, _ms(t), fontsize=7 if TESI else 4.5, color=INK, ha="center", va="center")
     h = [plt.Rectangle((0, 0), 1, 1, facecolor=c, edgecolor="none") for c in fills]
     lo, hi = _num((1 - A_PELO) * BUDGET, "{:.1f}"), _num((1 + A_PELO) * BUDGET, "{:.1f}")
     labels = [f"≤ {lo} ms", f"{_ms(BUDGET)} ms ±{A_PELO:.0%}", f"> {hi} ms"]
     if budget:
-        labels = ["Entro il budget", f"Nel budget ±{A_PELO:.0%}", "Oltre il budget"]
+        labels = ["Entro il budget", f"Nel budget ±{A_PELO:.0%}".replace("%", "\u2009%" if TESI else "%"), "Oltre il budget"]
     if misure is not None and any(misure.get((w, r, d, q)) is None for _, _, q, d, _, r, _, w in _cells()):
         h.append(plt.Rectangle((0, 0), 1, 1, facecolor="white", edgecolor=GRID))
         labels.append("Non misurato")
@@ -287,7 +309,7 @@ if __name__ == "__main__":
     ap.add_argument("--budget", help="jsonl di modelli_budget_per_ingresso: un budget per ingresso invece di BUDGET")
     ap.add_argument("--tesi", action="store_true", help="senza titolo, per la tesi (lo dice la didascalia)")
     args = ap.parse_args()
-    PRECS, RL = args.precisioni, args.risoluzioni
+    PRECS, RL, TESI = args.precisioni, args.risoluzioni, args.tesi
     plt.style.use(STYLE)
     out = args.out
     if args.risultati:
