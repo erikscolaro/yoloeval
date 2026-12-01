@@ -1,0 +1,56 @@
+{
+ "P-": {
+  "soglia_unica": 0.2732732732732733,
+  "f1_medio_unica": 0.8022067804651587,
+  "per_classe": {
+   "drone": {
+    "f1_alla_unica": 0.805210751349967,
+    "soglia_propria": 0.0980980980980981,
+    "f1_alla_propria": 0.8222333655645672
+   },
+   "airplane": {
+    "f1_alla_unica": 0.8078301213961607,
+    "soglia_propria": 0.36936936936936937,
+    "f1_alla_propria": 0.8146166052122684
+   },
+   "helicopter": {
+    "f1_alla_unica": 0.8571053256410265,
+    "soglia_propria": 0.43343343343343343,
+    "f1_alla_propria": 0.8696200773645518
+   },
+   "bird": {
+    "f1_alla_unica": 0.7386809234734806,
+    "soglia_propria": 0.22022022022022023,
+    "f1_alla_propria": 0.7421623267218579
+   }
+  },
+  "f1_medio_proprie": 0.8121580937158114
+ },
+ "S-": {
+  "soglia_unica": 0.26426426426426425,
+  "f1_medio_unica": 0.8499355721309106,
+  "per_classe": {
+   "drone": {
+    "f1_alla_unica": 0.8529858332268982,
+    "soglia_propria": 0.04104104104104104,
+    "f1_alla_propria": 0.8686092048873829
+   },
+   "airplane": {
+    "f1_alla_unica": 0.867667264185586,
+    "soglia_propria": 0.45145145145145144,
+    "f1_alla_propria": 0.8799852354235644
+   },
+   "helicopter": {
+    "f1_alla_unica": 0.8932920838542244,
+    "soglia_propria": 0.48348348348348347,
+    "f1_alla_propria": 0.9002996433773204
+   },
+   "bird": {
+    "f1_alla_unica": 0.785797107256934,
+    "soglia_propria": 0.26426426426426425,
+    "f1_alla_propria": 0.785797107256934
+   }
+  },
+  "f1_medio_proprie": 0.8586727977363005
+ }
+}

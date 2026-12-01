@@ -81,3 +81,9 @@ Tutte sul Pi 5 (OpenVINO fp16, 4 core, governor performance, lock `runs/.pi.lock
 | [`tracking/taratura_kalman`](tracking/taratura_kalman) | parametri del Kalman da solo con Optuna (F1 e F2 sui droni), per fonte | chiuso il 24/11: F2 totale 0,666 → 0,702 (detector → Kalman) |
 | [`tracking/taratura_kalman_crop`](tracking/taratura_kalman_crop) | parametri di Kalman e crop insieme sul tracker del deploy (P- in SCAN, S- su un crop 256), F2 con vincolo su aerei ed elicotteri | chiuso il 24/11: F2 totale 0,718 (Svanström 0,461, Anti-UAV 0,837); aerei chiamati drone 0,13% contro 3,2% |
 | [`tracking/confronto_p_s_crop`](tracking/confronto_p_s_crop) | P-, S-, Kalman con P- e Kalman con crop (256, 128, 64) a confronto, anche solo sui video con un oggetto | chiuso il 24/11: il crop 256 vince sul totale (0,718 contro S- 0,679), S- da solo vince su Svanström (0,534 contro 0,461); 128 e 64 con i parametri del 256: 0,711 e 0,688 |
+
+## test
+
+| cartella | scopo | stato |
+|---|---|---|
+| [`test_finale`](test_finale) | esame finale sul test (alla fine); per ora soglia di confidenza sul val | soglia unica: P- 0,27, S- 0,26 (01/12) |
