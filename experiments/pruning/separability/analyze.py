@@ -166,6 +166,7 @@ def main():
             ax.set_ylabel(f"t / t({sym} = {REF})")
             ax.set_title(f"({'abcd'[2 * r + c]}) {'A, 1×1 a 40×40' if f == 'A' else 'B, 3×3 a 20×20'}: scansione di {sym}", loc="left", fontsize=9)
             ax.legend(loc="upper left" if scan == "c_out" else "lower right", handlelength=1.2)
+            ax.yaxis.set_major_formatter(lambda v, _: f"{v:g}".replace(".", ","))  # virgola decimale (tesi)
     save(fig, FIG / "curve_1d_normalizzate")
     print(json.dumps(summary, indent=1))
 
