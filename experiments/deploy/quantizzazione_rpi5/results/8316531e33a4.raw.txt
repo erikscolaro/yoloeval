@@ -1,0 +1,20 @@
+Setting intra_op_num_threads to 4
+Session creation time cost: 0.263167 s
+First inference time cost: 27 ms
+Total inference time cost: 5.31309 s
+Total inference requests: 200
+Average inference time cost total: 26.565450 ms
+Total inference run time: 5.31363 s
+Number of inferences per second: 37.639 
+Avg CPU usage: 100 %
+Peak working set size: 60030976 bytes
+Avg CPU usage:100
+Peak working set size:60030976
+Runs:200
+Min Latency: 0.0264263 s
+Max Latency: 0.0275901 s
+P50 Latency: 0.0265341 s
+P90 Latency: 0.0266821 s
+P95 Latency: 0.0268108 s
+P99 Latency: 0.0275336 s
+P999 Latency: 0.0275901 s

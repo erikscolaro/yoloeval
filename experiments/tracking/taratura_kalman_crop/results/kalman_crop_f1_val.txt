@@ -1,0 +1,53 @@
+/home/scolaroe/Desktop/yoloeval/experiments/tracking/taratura_kalman_crop/optuna_crop.py:108: FutureWarning: `constraints_func` has been deprecated in v5.0.0. This feature will be removed in v7.0.0. See https://github.com/optuna/optuna/releases/tag/v5.0.0. Use `optuna.trial.Trial.set_constraint` instead.
+  sampler=optuna.samplers.TPESampler(multivariate=True, constraints_func=lambda t: [t.user_attrs["eccesso"]]))
+/home/scolaroe/Desktop/yoloeval/experiments/tracking/taratura_kalman_crop/optuna_crop.py:108: FutureWarning: `constraints_func` has been deprecated in v5.0.0. This feature will be removed in v7.0.0. See https://github.com/optuna/optuna/releases/tag/v5.0.0. Use `optuna.trial.Trial.set_constraint` instead.
+  sampler=optuna.samplers.TPESampler(multivariate=True, constraints_func=lambda t: [t.user_attrs["eccesso"]]))
+/home/scolaroe/Desktop/yoloeval/experiments/tracking/taratura_kalman_crop/optuna_crop.py:108: FutureWarning: `constraints_func` has been deprecated in v5.0.0. This feature will be removed in v7.0.0. See https://github.com/optuna/optuna/releases/tag/v5.0.0. Use `optuna.trial.Trial.set_constraint` instead.
+  sampler=optuna.samplers.TPESampler(multivariate=True, constraints_func=lambda t: [t.user_attrs["eccesso"]]))
+/home/scolaroe/Desktop/yoloeval/experiments/tracking/taratura_kalman_crop/optuna_crop.py:108: FutureWarning: `constraints_func` has been deprecated in v5.0.0. This feature will be removed in v7.0.0. See https://github.com/optuna/optuna/releases/tag/v5.0.0. Use `optuna.trial.Trial.set_constraint` instead.
+  sampler=optuna.samplers.TPESampler(multivariate=True, constraints_func=lambda t: [t.user_attrs["eccesso"]]))
+/home/scolaroe/Desktop/yoloeval/experiments/tracking/taratura_kalman_crop/optuna_crop.py:108: FutureWarning: `constraints_func` has been deprecated in v5.0.0. This feature will be removed in v7.0.0. See https://github.com/optuna/optuna/releases/tag/v5.0.0. Use `optuna.trial.Trial.set_constraint` instead.
+  sampler=optuna.samplers.TPESampler(multivariate=True, constraints_func=lambda t: [t.user_attrs["eccesso"]]))
+/home/scolaroe/Desktop/yoloeval/experiments/tracking/taratura_kalman_crop/optuna_crop.py:108: FutureWarning: `constraints_func` has been deprecated in v5.0.0. This feature will be removed in v7.0.0. See https://github.com/optuna/optuna/releases/tag/v5.0.0. Use `optuna.trial.Trial.set_constraint` instead.
+  sampler=optuna.samplers.TPESampler(multivariate=True, constraints_func=lambda t: [t.user_attrs["eccesso"]]))
+/home/scolaroe/Desktop/yoloeval/experiments/tracking/taratura_kalman_crop/optuna_crop.py:108: FutureWarning: `constraints_func` has been deprecated in v5.0.0. This feature will be removed in v7.0.0. See https://github.com/optuna/optuna/releases/tag/v5.0.0. Use `optuna.trial.Trial.set_constraint` instead.
+  sampler=optuna.samplers.TPESampler(multivariate=True, constraints_func=lambda t: [t.user_attrs["eccesso"]]))
+/home/scolaroe/Desktop/yoloeval/experiments/tracking/taratura_kalman_crop/optuna_crop.py:108: FutureWarning: `constraints_func` has been deprecated in v5.0.0. This feature will be removed in v7.0.0. See https://github.com/optuna/optuna/releases/tag/v5.0.0. Use `optuna.trial.Trial.set_constraint` instead.
+  sampler=optuna.samplers.TPESampler(multivariate=True, constraints_func=lambda t: [t.user_attrs["eccesso"]]))
+/home/scolaroe/Desktop/yoloeval/experiments/tracking/taratura_kalman_crop/optuna_crop.py:108: FutureWarning: `constraints_func` has been deprecated in v5.0.0. This feature will be removed in v7.0.0. See https://github.com/optuna/optuna/releases/tag/v5.0.0. Use `optuna.trial.Trial.set_constraint` instead.
+  sampler=optuna.samplers.TPESampler(multivariate=True, constraints_func=lambda t: [t.user_attrs["eccesso"]]))
+/home/scolaroe/Desktop/yoloeval/experiments/tracking/taratura_kalman_crop/optuna_crop.py:108: FutureWarning: `constraints_func` has been deprecated in v5.0.0. This feature will be removed in v7.0.0. See https://github.com/optuna/optuna/releases/tag/v5.0.0. Use `optuna.trial.Trial.set_constraint` instead.
+  sampler=optuna.samplers.TPESampler(multivariate=True, constraints_func=lambda t: [t.user_attrs["eccesso"]]))
+/home/scolaroe/Desktop/yoloeval/experiments/tracking/taratura_kalman_crop/optuna_crop.py:108: FutureWarning: `constraints_func` has been deprecated in v5.0.0. This feature will be removed in v7.0.0. See https://github.com/optuna/optuna/releases/tag/v5.0.0. Use `optuna.trial.Trial.set_constraint` instead.
+  sampler=optuna.samplers.TPESampler(multivariate=True, constraints_func=lambda t: [t.user_attrs["eccesso"]]))
+/home/scolaroe/Desktop/yoloeval/experiments/tracking/taratura_kalman_crop/optuna_crop.py:108: FutureWarning: `constraints_func` has been deprecated in v5.0.0. This feature will be removed in v7.0.0. See https://github.com/optuna/optuna/releases/tag/v5.0.0. Use `optuna.trial.Trial.set_constraint` instead.
+  sampler=optuna.samplers.TPESampler(multivariate=True, constraints_func=lambda t: [t.user_attrs["eccesso"]]))
+/home/scolaroe/Desktop/yoloeval/experiments/tracking/taratura_kalman_crop/optuna_crop.py:108: FutureWarning: `constraints_func` has been deprecated in v5.0.0. This feature will be removed in v7.0.0. See https://github.com/optuna/optuna/releases/tag/v5.0.0. Use `optuna.trial.Trial.set_constraint` instead.
+  sampler=optuna.samplers.TPESampler(multivariate=True, constraints_func=lambda t: [t.user_attrs["eccesso"]]))
+/home/scolaroe/Desktop/yoloeval/experiments/tracking/taratura_kalman_crop/optuna_crop.py:108: FutureWarning: `constraints_func` has been deprecated in v5.0.0. This feature will be removed in v7.0.0. See https://github.com/optuna/optuna/releases/tag/v5.0.0. Use `optuna.trial.Trial.set_constraint` instead.
+  sampler=optuna.samplers.TPESampler(multivariate=True, constraints_func=lambda t: [t.user_attrs["eccesso"]]))
+/home/scolaroe/Desktop/yoloeval/experiments/tracking/taratura_kalman_crop/optuna_crop.py:108: FutureWarning: `constraints_func` has been deprecated in v5.0.0. This feature will be removed in v7.0.0. See https://github.com/optuna/optuna/releases/tag/v5.0.0. Use `optuna.trial.Trial.set_constraint` instead.
+  sampler=optuna.samplers.TPESampler(multivariate=True, constraints_func=lambda t: [t.user_attrs["eccesso"]]))
+/home/scolaroe/Desktop/yoloeval/experiments/tracking/taratura_kalman_crop/optuna_crop.py:108: FutureWarning: `constraints_func` has been deprecated in v5.0.0. This feature will be removed in v7.0.0. See https://github.com/optuna/optuna/releases/tag/v5.0.0. Use `optuna.trial.Trial.set_constraint` instead.
+  sampler=optuna.samplers.TPESampler(multivariate=True, constraints_func=lambda t: [t.user_attrs["eccesso"]]))
+/home/scolaroe/Desktop/yoloeval/experiments/tracking/taratura_kalman_crop/optuna_crop.py:108: FutureWarning: `constraints_func` has been deprecated in v5.0.0. This feature will be removed in v7.0.0. See https://github.com/optuna/optuna/releases/tag/v5.0.0. Use `optuna.trial.Trial.set_constraint` instead.
+  sampler=optuna.samplers.TPESampler(multivariate=True, constraints_func=lambda t: [t.user_attrs["eccesso"]]))
+/home/scolaroe/Desktop/yoloeval/experiments/tracking/taratura_kalman_crop/optuna_crop.py:108: FutureWarning: `constraints_func` has been deprecated in v5.0.0. This feature will be removed in v7.0.0. See https://github.com/optuna/optuna/releases/tag/v5.0.0. Use `optuna.trial.Trial.set_constraint` instead.
+  sampler=optuna.samplers.TPESampler(multivariate=True, constraints_func=lambda t: [t.user_attrs["eccesso"]]))
+/home/scolaroe/Desktop/yoloeval/experiments/tracking/taratura_kalman_crop/optuna_crop.py:108: FutureWarning: `constraints_func` has been deprecated in v5.0.0. This feature will be removed in v7.0.0. See https://github.com/optuna/optuna/releases/tag/v5.0.0. Use `optuna.trial.Trial.set_constraint` instead.
+  sampler=optuna.samplers.TPESampler(multivariate=True, constraints_func=lambda t: [t.user_attrs["eccesso"]]))
+/home/scolaroe/Desktop/yoloeval/experiments/tracking/taratura_kalman_crop/optuna_crop.py:108: FutureWarning: `constraints_func` has been deprecated in v5.0.0. This feature will be removed in v7.0.0. See https://github.com/optuna/optuna/releases/tag/v5.0.0. Use `optuna.trial.Trial.set_constraint` instead.
+  sampler=optuna.samplers.TPESampler(multivariate=True, constraints_func=lambda t: [t.user_attrs["eccesso"]]))
+/home/scolaroe/Desktop/yoloeval/experiments/tracking/taratura_kalman_crop/optuna_crop.py:108: FutureWarning: `constraints_func` has been deprecated in v5.0.0. This feature will be removed in v7.0.0. See https://github.com/optuna/optuna/releases/tag/v5.0.0. Use `optuna.trial.Trial.set_constraint` instead.
+  sampler=optuna.samplers.TPESampler(multivariate=True, constraints_func=lambda t: [t.user_attrs["eccesso"]]))
+/home/scolaroe/Desktop/yoloeval/experiments/tracking/taratura_kalman_crop/optuna_crop.py:108: FutureWarning: `constraints_func` has been deprecated in v5.0.0. This feature will be removed in v7.0.0. See https://github.com/optuna/optuna/releases/tag/v5.0.0. Use `optuna.trial.Trial.set_constraint` instead.
+  sampler=optuna.samplers.TPESampler(multivariate=True, constraints_func=lambda t: [t.user_attrs["eccesso"]]))
+/home/scolaroe/Desktop/yoloeval/experiments/tracking/taratura_kalman_crop/optuna_crop.py:181: UserWarning: Some regimes for parameter `lo` have less than 2 trials. The importance of the parameter may be inaccurate.
+  imp = optuna.importance.get_param_importances(st)
+/home/scolaroe/Desktop/yoloeval/experiments/tracking/taratura_kalman_crop/optuna_crop.py:181: UserWarning: Some regimes for parameter `show_age` have less than 2 trials. The importance of the parameter may be inaccurate.
+  imp = optuna.importance.get_param_importances(st)
+/home/scolaroe/Desktop/yoloeval/experiments/tracking/taratura_kalman_crop/optuna_crop.py:181: UserWarning: Some regimes for parameter `lo_track` have less than 2 trials. The importance of the parameter may be inaccurate.
+  imp = optuna.importance.get_param_importances(st)
+detector da solo (conf 0.1): svanstrom F1 0.523 aerei 0.0308  anti_uav F1 0.822 aerei 0.0000  totale F1 0.734 aerei 0.0308
+migliore (prova 840): svanstrom F1 0.567 aerei 0.0003 TRACK 71%  anti_uav F1 0.864 aerei 0.0000 TRACK 53%  totale F1 0.774 aerei 0.0003 TRACK 61%
+parametri: hi=0.104 max_age=11 lo=0.00778 min_hits=1 show_age=0 gate=153 v0=26 iou_dup=0.209 vote=0.986 hi_track=0.144 lo_track=0.00164 k=3.47 ctx=0.297 fill=0.384 rescan=28 max_side=480

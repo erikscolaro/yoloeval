@@ -1,0 +1,11 @@
+modello,ingresso,variante,latenza_ms,ripetizioni,map50_95,var_latenza,stato
+P-,640,OpenVINO fp32,35.86,3,0.569747983390226,0.3824,ok
+P-,640,OpenVINO fp16,25.94,3,0.5689353860916743,0.0,ok
+P-,640,OpenVINO int8 (NNCF),36.97,3,0.5739687268402218,0.4252,ok
+P-,640,onnxruntime int8 parziale,57.95,3,0.5520080789990676,1.2339,ok
+P-,640,onnxruntime int8 completo,26.42,3,0.5595539626097332,0.0185,ok
+N-,640,OpenVINO fp32,83.49,3,0.5939280716257722,0.5667,ok
+N-,640,OpenVINO fp16,53.29,3,0.5940431472601713,0.0,ok
+N-,640,OpenVINO int8 (NNCF),,,,,mancante
+N-,640,onnxruntime int8 parziale,,,,,mancante
+N-,640,onnxruntime int8 completo,,,,,mancante
