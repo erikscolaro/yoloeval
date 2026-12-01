@@ -83,7 +83,7 @@ def plt_fixed(v):
 def _plain(axis):
     """Log axis with plain numbers (0,01 / 0,1 / 1 / 10) instead of powers of ten."""
     from matplotlib.ticker import FuncFormatter, NullFormatter
-    axis.set_major_formatter(FuncFormatter(lambda t, _: f"{t:g}".replace(".", ",")))
+    axis.set_major_formatter(FuncFormatter(lambda t, _: f"{t:g}".replace(".", ",").replace("-", "\u2212")))
     axis.set_minor_formatter(NullFormatter())
 
 
@@ -217,7 +217,7 @@ def sezioni():
     plt = _style()
     from tools.plots import GRAY, WIDTH, color, save
     cuts = [("k3s2_40", 64), ("k1s1_40", 128), ("k3s1_20", 64)]
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(WIDTH, 0.42 * WIDTH), gridspec_kw={"width_ratios": [1.7, 1]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(WIDTH, 0.5 * WIDTH), gridspec_kw={"width_ratios": [1.7, 1]})
     for i, (f, ci) in enumerate(cuts):
         cis, cos, M = _lut(f)
         y = M[cis.index(ci)]
@@ -227,8 +227,9 @@ def sezioni():
         m8 = np.array(cos) % 8 == 0
         ax1.scatter(np.array(cos)[m8], y[m8], s=12, color=c, zorder=3)
         ax1.scatter(np.array(cos)[~m8], y[~m8], s=6, facecolor="white", edgecolor=c, lw=0.6, zorder=3)
-    ax1.set(xlabel=COUT, ylabel="latenza / massimo della sezione", ylim=(0, 1.05))
-    ax1.legend(loc="lower right", handlelength=1.2)
+    ax1.set(xlabel=COUT, ylabel="latenza / massimo\ndella sezione", ylim=(0, 1.05))
+    fig.legend(*ax1.get_legend_handles_labels(), loc="outside lower center", ncol=3, handlelength=1.2)  # out of the data
+    _plain(ax1.yaxis)
     _panel(ax1, "a", f"sezioni a {CIN} fisso")
     dev = {r: [] for r in (0, 2, 4, 6)}
     for f in run.FAMILIES:
@@ -245,6 +246,7 @@ def sezioni():
     ax2.set_xticks(range(1, 5), [f"{r}" for r in dev])
     ax2.set(xlabel=f"resto di {COUT} diviso 8", ylabel="scarto dai vicini in %")
     ax2.grid(axis="x", visible=False)
+    _plain(ax2.yaxis)
     ax2.legend(loc="lower right")
     _panel(ax2, "b", "tutte le famiglie")
     save(fig, FIG / "sezioni")

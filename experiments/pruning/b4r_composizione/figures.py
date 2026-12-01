@@ -94,11 +94,13 @@ def mac():
         ax.scatter(xi, yi, s=14, alpha=0.8, lw=0, color=color("x", widths.index(w)), marker=DEPTH_MARKER[d])
     xs = np.linspace(0, x.max() * 1.02, 2)
     ax.plot(xs, c + b * xs, color=GRAY, lw=1, ls="--", zorder=0)
-    h = [ax.scatter([], [], s=14, color=color("x", i), label=f"{LETTERA[float(w)]} (larghezza {float(w):g})")
+    h = [ax.scatter([], [], s=14, color=color("x", i), label=f"{LETTERA[float(w)]} (larghezza {float(w):g})".replace(".", ","))
          for i, w in enumerate(widths)]
     h.append(ax.plot([], [], color=GRAY, lw=1, ls="--", label="retta C + β·MAC")[0])
     h += [ax.scatter([], [], s=14, color=GRAY, marker=mk, label=f"profondità {d}") for d, mk in DEPTH_MARKER.items()]
-    ax.set(xlabel="MAC in miliardi", ylabel="latenza misurata in ms", xlim=(0, None), ylim=(0, None))
+    ax.set(xlabel="MAC (miliardi)", ylabel="latenza (ms)", xlim=(0, None), ylim=(0, None))
+    for axis in (ax.xaxis, ax.yaxis):  # decimal comma, as in the text
+        axis.set_major_formatter(lambda t, _: f"{t:g}".replace(".", ","))
     fig.legend(handles=h, loc="outside lower center", ncol=3, columnspacing=1.2, handletextpad=0.3)  # by column
     save(fig, FIG / "mac")
 

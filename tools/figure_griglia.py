@@ -102,7 +102,7 @@ if __name__ == "__main__":
         norm = plt.Normalize(v.min(), v.max())
         lo = v.min() - 0.02
         zt = np.arange(np.ceil(lo * 100), np.floor((v.max() + 0.01) * 100) + 1) / 100  # griglia ogni 0,01, etichette ogni 0,02
-        zl = [f"{z:.2f}" if round(z * 100) % 2 == 0 else "" for z in zt]
+        zl = [f"{z:.2f}".replace(".", ",") if round(z * 100) % 2 == 0 else "" for z in zt]  # virgola, come nel testo
 
         # barre 3D: una chiamata per barra, dalla più lontana alla più vicina alla camera
         fig, yr = figb, 0.5 * (1 - r)  # metà alta per la prima metrica, metà bassa per la seconda
