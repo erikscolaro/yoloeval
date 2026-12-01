@@ -52,7 +52,7 @@ aerei ed elicotteri non contano.
 
 **7. Il vincolo su aerei ed elicotteri.** Colpire un aereo o un elicottero è l'errore peggiore. Si conta la quota di
 aerei ed elicotteri veri con un track drone sopra (IoU ≥ 0,5); non deve superare quella del detector da solo, cioè P-
-alla sua soglia con F2 massimo, sugli stessi fotogrammi. È un vincolo relativo: nel val ci sono solo 18 sequenze con
+alla sua soglia con F2 massimo, sugli stessi fotogrammi. È un vincolo relativo: nel val ci sono solo 17 sequenze con
 aerei o elicotteri, troppo poche per un tetto assoluto. Le prove oltre il vincolo restano nel database, ma Optuna non le
 sceglie.
 

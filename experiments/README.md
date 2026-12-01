@@ -14,6 +14,13 @@ Un esperimento corrisponde a una cartella con tutto quello che serve per rifarlo
 Il codice comune sta in `_lib.py`: `ROOT` (root del repo, aggiunta a `sys.path`), più gli helper
 della pipeline.
 
+## train
+
+| cartella | scopo | stato |
+|---|---|---|
+| [`train/seed_conferma`](train/seed_conferma) | seed 1 e 2 di P- e P, le baseline dei confronti finali; primo rumore fra seed | finito il 28/11: P- 0,8365 ± 0,0017, P 0,8378 ± 0,0050 mAP50 |
+| [`train/augmentation_ap_classe`](train/augmentation_ap_classe) | AP per classe delle 5 varianti di augmentation di P (val con `nms=False`) | finito il 01/12: AP droni uguali al testo vecchio; senza `nms=False` la mAP sale di 0,005-0,012 |
+
 ## pruning
 
 | cartella | scopo | stato |
