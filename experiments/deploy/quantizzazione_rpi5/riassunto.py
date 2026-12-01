@@ -1,0 +1,115 @@
+"""Riassunto delle misure di quantizzazione sul Pi 5 (rifai.sh): CSV, righe LaTeX per la tesi e figura.
+
+Per ogni cella (modello, ingresso, precisione, backend): mediana delle latenze mediane delle 3 ripetizioni, mAP50-95
+(uguale nelle ripetizioni). Variazioni rispetto all'fp16 OpenVINO dello stesso modello e ingresso.
+  .venv/bin/python experiments/deploy/quantizzazione_rpi5/riassunto.py
+Uscite in results/: riassunto.csv, tab_quantizzazione.tex (corpo della tabella), quantizzazione.{png,pdf}.
+"""
+import csv
+import json
+import statistics
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+
+R = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(R))
+from tools.plots import _P, STYLE, WIDTH, save  # noqa: E402
+
+COL = [_P[0], _P[2], _P[1], _P[6], _P[6]]  # fp32, fp16, int8 NNCF, onnxruntime parziale e completo (tratteggiato)
+
+D = Path(__file__).resolve().parent / "results"
+SIGLA = {0.125: "P-", 0.25: "N-", 0.5: "S-"}
+VARIANTI = [("fp32", "openvino", "OpenVINO fp32"), ("fp16", "openvino", "OpenVINO fp16"),
+            ("int8", "openvino", "OpenVINO int8 (NNCF)"), ("int8", "onnxruntime", "onnxruntime int8 parziale"),
+            ("int8_full", "onnxruntime", "onnxruntime int8 completo")]
+
+
+def num(x, f="{:.1f}"):
+    return f.format(x).replace(".", ",")
+
+
+def carica():
+    celle = defaultdict(lambda: {"lat": [], "map": None, "fallita": False})
+    for f in D.glob("*.json"):
+        d = json.loads(f.read_text())
+        a, c = d["axes"], d["config"]
+        k = (SIGLA.get(c["model"]["width"], c["model"]["width"]), a["deploy"], a["quantization"], a["backend"])
+        if d.get("status") != "ok":
+            celle[k]["fallita"] = True
+            continue
+        celle[k]["lat"].append(d["latency"]["median_ms"])
+        m = (d.get("accuracy") or {}).get("map50_95")
+        celle[k]["map"] = m if m is not None else celle[k]["map"]
+    return celle
+
+
+def main():
+    celle = carica()
+    righe, tex = [], []
+    for dep in ("640", "crop256"):
+        for mod in ("P-", "N-", "S-"):
+            ref = celle.get((mod, dep, "fp16", "openvino"))
+            if not ref or not ref["lat"]:
+                continue
+            rl, rm = statistics.median(ref["lat"]), ref["map"]
+            for q, b, nome in VARIANTI:
+                c = celle.get((mod, dep, q, b))
+                if not c or not c["lat"]:
+                    stato = "fallita" if c and c["fallita"] else "mancante"
+                    righe.append([mod, dep, nome, "", "", "", "", stato])
+                    tex.append(f"    {mod} & {nome} & \\multicolumn{{4}}{{c}}{{misura {stato}}} \\\\")
+                    continue
+                lat, m = statistics.median(c["lat"]), c["map"]
+                dl = "rif." if (q, b) == ("fp16", "openvino") else f"${(lat / rl - 1) * 100:+.0f}\\,\\%$"
+                dm = ("rif." if (q, b) == ("fp16", "openvino") else
+                      ("$0{,}000$" if abs(m - rm) < 5e-4 else f"${num(m - rm, '{:+.3f}').replace(',', '{,}')}$") if m is not None and rm is not None else "--")
+                righe.append([mod, dep, nome, round(lat, 2), len(c["lat"]), m, round(lat / rl - 1, 4), "ok"])
+                tex.append(f"    {mod} & {nome} & {num(lat)} & {dl} & {num(m, '{:.3f}') if m is not None else '--'} & {dm} \\\\")
+            tex.append("    \\midrule")
+    if tex and tex[-1].endswith("midrule"):
+        tex.pop()
+    with open(D / "riassunto.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["modello", "ingresso", "variante", "latenza_ms", "ripetizioni", "map50_95", "var_latenza", "stato"])
+        w.writerows(righe)
+    (D / "tab_quantizzazione.tex").write_text("% generato da riassunto.py\n" + "\n".join(tex) + "\n")
+    figura(celle)
+    print("\n".join(tex))
+
+
+def figura(celle):
+    """Latenza (sinistra) e mAP50-95 (destra) per variante, modelli affiancati, solo 640x640."""
+    plt.style.use(STYLE)
+    mods = [m for m in ("P-", "N-", "S-") if (m, "640", "fp16", "openvino") in celle]
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(WIDTH, 2.6))
+    w = 0.8 / len(VARIANTI)
+    for i, (q, b, nome) in enumerate(VARIANTI):
+        lat, mp, xs = [], [], []
+        for j, m in enumerate(mods):
+            c = celle.get((m, "640", q, b))
+            if c and c["lat"]:
+                xs.append(j + (i - 2) * w)
+                lat.append(statistics.median(c["lat"]))
+                mp.append(c["map"] if c["map"] is not None else float("nan"))
+        col = COL[i]
+        hatch = "//" if q == "int8_full" else None
+        a1.bar(xs, lat, w, label=nome, color=col, hatch=hatch, edgecolor="white", linewidth=0.3)
+        a2.plot(xs, mp, "o", color=col, ms=5)  # punti: l'asse della mAP non parte da 0
+    for ax, lab in ((a1, "Latenza (ms)"), (a2, "mAP50-95")):
+        ax.set_xticks(range(len(mods)), mods)
+        ax.set_ylabel(lab)
+        ax.yaxis.set_major_formatter(lambda v, _: num(v, "{:g}"))
+        ax.grid(axis="x", visible=False)
+    a1.axhline(30.3, color="0.4", lw=0.8, ls="--", label="budget del modello (30,3 ms)")
+    for ax in (a1, a2):
+        ax.set_xlim(-0.5, len(mods) - 0.5)
+    a2.margins(y=0.25)
+    fig.legend(*a1.get_legend_handles_labels(), loc="outside lower center", ncol=3, fontsize=7)
+    save(fig, D / "quantizzazione")
+
+
+if __name__ == "__main__":
+    main()
