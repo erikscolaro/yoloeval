@@ -129,3 +129,10 @@ Il crop dà il guadagno sui fotogrammi con un oggetto (il caso del deploy): +0,0
 falsi allarmi −39%. Con 2+ oggetti è pari al detector: in TRACK solo il 19% dei fotogrammi.
 
 Il confronto con S- da solo e con i crop 128 e 64 (stessi parametri) è in `../confronto_p_s_crop`.
+
+## Studi del 03/12/2026: F1 e cambi di ID, IDF1
+
+- `optuna_crop.py --obiettivo f1 --cambi`: 1000 prove, rescan libero. Fronte di Pareto in `results/kalman_crop_f1_cambi_val.json`.
+- `optuna_idf1.py`: 1000 prove, obiettivo IDF1, rescan 0 e `vote` 0,95. Risultati in `results/kalman_crop_idf1_val.{json,txt}`, commento in
+  `docs/report_idf1.md`. Esito negativo: IDF1 medio da 0,553 a 0,611 sul val, ma su Anti-UAV il TRACK non si usa più (0,1% dei
+  fotogrammi) e sui gruppi di ripresa esclusi il guadagno medio è 0,008. I preset non cambiano.

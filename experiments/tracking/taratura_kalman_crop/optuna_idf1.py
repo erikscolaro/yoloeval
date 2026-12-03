@@ -147,7 +147,15 @@ def cerca(args):
         tr.set_user_attr("segmenti", A.tolist())
         tr.set_user_attr("secondi", time.perf_counter() - t0)
         return r["idf1_medio"]
-    st.optimize(obiettivo, n_trials=n, timeout=max(fine - time.time(), 1) if fine else None)
+    fatte = []
+    while len(fatte) < n:                 # due processi possono prendere la stessa prova in coda: il secondo la scarta e continua
+        try:
+            st.optimize(obiettivo, n_trials=n - len(fatte), timeout=max(fine - time.time(), 1) if fine else None,
+                        callbacks=[lambda *_: fatte.append(1)])
+            break
+        except ValueError as e:
+            if "Cannot tell" not in str(e):
+                raise
 
 
 def rapporto(st, segs, limite, nome):
