@@ -95,9 +95,14 @@ def figura(celle):
                 lat.append(statistics.median(c["lat"]))
                 mp.append(c["map"] if c["map"] is not None else float("nan"))
         col = COL[i]
-        hatch = "//" if q == "int8_full" else None
-        a1.bar(xs, lat, w, label=nome, color=col, hatch=hatch, edgecolor="white", linewidth=0.3)
-        a2.plot(xs, mp, "o", color=col, ms=5)  # punti: l'asse della mAP non parte da 0
+        full = q == "int8_full"
+        a1.bar(xs, lat, w, label=nome, color="white" if full else col, hatch="////" if full else None,
+               edgecolor=col, linewidth=0.8 if full else 0.3)
+        a2.plot(xs, mp, "D" if full else "o", color=col, mfc="white" if full else col, ms=5)  # l'asse non parte da 0
+        for j, m in enumerate(mods):   # celle senza misura: il Pi si riavviava (onnxruntime su N- e S-)
+            c = celle.get((m, "640", q, b))
+            if not c or not c["lat"]:
+                a1.text(j + (i - 2) * w, 3, "×", ha="center", va="bottom", fontsize=7, color="0.4")
     for ax, lab in ((a1, "Latenza (ms)"), (a2, "mAP50-95")):
         ax.set_xticks(range(len(mods)), mods)
         ax.set_ylabel(lab)
@@ -107,7 +112,10 @@ def figura(celle):
     for ax in (a1, a2):
         ax.set_xlim(-0.5, len(mods) - 0.5)
     a2.margins(y=0.25)
-    fig.legend(*a1.get_legend_handles_labels(), loc="outside lower center", ncol=3, fontsize=7)
+    h, lab = a1.get_legend_handles_labels()
+    h.append(plt.Line2D([], [], ls="none", marker="$×$", color="0.4"))
+    lab.append("misura assente (onnxruntime riavvia il Pi)")
+    fig.legend(h, lab, loc="outside lower center", ncol=3, fontsize=7)
     save(fig, D / "quantizzazione")
 
 

@@ -6,6 +6,16 @@ P-,640,onnxruntime int8 parziale,57.95,3,0.5520080789990676,1.2339,ok
 P-,640,onnxruntime int8 completo,26.42,3,0.5595539626097332,0.0185,ok
 N-,640,OpenVINO fp32,83.49,3,0.5939280716257722,0.5667,ok
 N-,640,OpenVINO fp16,53.29,3,0.5940431472601713,0.0,ok
-N-,640,OpenVINO int8 (NNCF),,,,,mancante
-N-,640,onnxruntime int8 parziale,,,,,mancante
+N-,640,OpenVINO int8 (NNCF),75.91,3,0.5947056959492547,0.4245,ok
+N-,640,onnxruntime int8 parziale,115.55,1,0.5853443411911476,1.1682,ok
 N-,640,onnxruntime int8 completo,,,,,mancante
+S-,640,OpenVINO fp32,249.22,3,0.6089364879459793,0.8303,ok
+S-,640,OpenVINO fp16,136.16,3,0.6082645327628496,0.0,ok
+S-,640,OpenVINO int8 (NNCF),180.64,3,0.6086980869301313,0.3267,ok
+S-,640,onnxruntime int8 parziale,,,,,mancante
+S-,640,onnxruntime int8 completo,,,,,mancante
+S-,crop256,OpenVINO fp32,39.5,3,0.48334914094447845,0.6142,ok
+S-,crop256,OpenVINO fp16,24.47,3,0.48371399882588995,0.0,ok
+S-,crop256,OpenVINO int8 (NNCF),31.89,3,0.47648382146600066,0.3032,ok
+S-,crop256,onnxruntime int8 parziale,,,,,mancante
+S-,crop256,onnxruntime int8 completo,,,,,mancante

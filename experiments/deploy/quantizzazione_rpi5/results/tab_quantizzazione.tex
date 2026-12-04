@@ -7,6 +7,18 @@
     \midrule
     N- & OpenVINO fp32 & 83,5 & $+57\,\%$ & 0,594 & $0{,}000$ \\
     N- & OpenVINO fp16 & 53,3 & rif. & 0,594 & rif. \\
-    N- & OpenVINO int8 (NNCF) & \multicolumn{4}{c}{misura mancante} \\
-    N- & onnxruntime int8 parziale & \multicolumn{4}{c}{misura mancante} \\
+    N- & OpenVINO int8 (NNCF) & 75,9 & $+42\,\%$ & 0,595 & $+0{,}001$ \\
+    N- & onnxruntime int8 parziale & 115,5 & $+117\,\%$ & 0,585 & $-0{,}009$ \\
     N- & onnxruntime int8 completo & \multicolumn{4}{c}{misura mancante} \\
+    \midrule
+    S- & OpenVINO fp32 & 249,2 & $+83\,\%$ & 0,609 & $+0{,}001$ \\
+    S- & OpenVINO fp16 & 136,2 & rif. & 0,608 & rif. \\
+    S- & OpenVINO int8 (NNCF) & 180,6 & $+33\,\%$ & 0,609 & $0{,}000$ \\
+    S- & onnxruntime int8 parziale & \multicolumn{4}{c}{misura mancante} \\
+    S- & onnxruntime int8 completo & \multicolumn{4}{c}{misura mancante} \\
+    \midrule
+    S- & OpenVINO fp32 & 39,5 & $+61\,\%$ & 0,483 & $0{,}000$ \\
+    S- & OpenVINO fp16 & 24,5 & rif. & 0,484 & rif. \\
+    S- & OpenVINO int8 (NNCF) & 31,9 & $+30\,\%$ & 0,476 & $-0{,}007$ \\
+    S- & onnxruntime int8 parziale & \multicolumn{4}{c}{misura mancante} \\
+    S- & onnxruntime int8 completo & \multicolumn{4}{c}{misura mancante} \\

@@ -41,12 +41,14 @@ dell'esperimento.
 | cartella | scopo | stato |
 |---|---|---|
 | [`deploy/ncnn_rpi5`](deploy/ncnn_rpi5) | backend NCNN sul Pi 5 contro OpenVINO, fp16 e int8, latenza e mAP sul Pi (P e N D126) | chiuso il 16/11: NCNN fp16 -8% su P, pari su N; int8 più lento dell'fp16 e -0,03 di mAP. Backend in `src/backends/ncnn.py`. Il 23/11 aggiunto fp32 (`rifai_fp32.sh`, `benchncnn_fp32` a fp16 spento): 2,2× più lento dell'fp16 su P e N (56,3 e 129,0 ms), stessa mAP |
+| [`deploy/quantizzazione_rpi5`](deploy/quantizzazione_rpi5) | fp32, fp16 e int8 (OpenVINO, onnxruntime) di P-, N-, S- a 640 e S- a 256 sul Pi 5, con la mAP | chiuso il 01/12: nessun int8 batte l'fp16 (migliore onnxruntime completo su P-: +2%, -0,009); onnxruntime int8 su N- riavvia il Pi |
 | [`deploy/tiling_rpi5`](deploy/tiling_rpi5) | tiling dei primi strati (parallelismo sull'ingresso, 4 stream da 1 thread) contro OpenVINO a 4 thread | chiuso il 16/11: utile solo sullo strato 0 (fino a 1,14x, -0,4 ms), dallo strato 2 peggiora per l'halo; OpenVINO divide già ogni strato con efficienza 80-90% |
 
 ## benchmark
 
 | cartella | scopo | stato |
 |---|---|---|
+| [`benchmark/core_frequenza_rpi5`](benchmark/core_frequenza_rpi5) | latenza con 1, 2, 4 core e 1,5, 2,0, 2,4 GHz di P- 640, S- 640 e S- 256 sul Pi 5 | chiuso il 01/12: nel budget solo 4 core a 2,4 e 2,0 GHz; scalatura a 4 core 3,1-3,2 (2,82 sul crop) |
 | [`benchmark/overclock_rpi5`](benchmark/overclock_rpi5) | overclock di CPU (2400-3000 MHz) e GPU sul Pi 5, OpenVINO fp16 e NCNN, con `tryboot` | chiuso il 16/11: 3000 MHz stabile, -16% di latenza; la GPU non conta (<1%); NCNN scala peggio e a 3000 MHz non conviene più |
 
 ## latenza
@@ -60,7 +62,7 @@ Tutte sul Pi 5 (OpenVINO fp16, 4 core, governor performance, lock `runs/.pi.lock
 | [`latenza/modelli_budget_per_ingresso`](latenza/modelli_budget_per_ingresso) | pre e post per ogni ingresso: budget del modello = 33,3 ms − pre − post | chiuso il 20/11: da 33,2 ms (128²) a 17,8 ms (1080p); 640×384 32,2 ms. k=300 delle altre risoluzioni da rimisurare a k=64 (rimandato) |
 | [`latenza/scan_modelli_640x384`](latenza/scan_modelli_640x384) | latenza dei candidati SCAN a 640×384 (720p senza cambiare le proporzioni) | chiuso il 20/11: scelta PN- (24,3 ms); N- (31,4 ms) sta nel +5% ma guadagna meno di 0,01 di mAP. Senza mAP a 640×384 |
 | [`latenza/scan_modelli_per_camera_e_ingresso`](latenza/scan_modelli_per_camera_e_ingresso) | miglior modello dello SCAN nel budget per ogni coppia camera (640, HD, FHD) × ingresso del modello, con la mAP del val 640 | chiuso il 23/11: a 640×384 regge ogni camera (PN-, P+ o P-); con ingresso HD o FHD nessun modello della griglia sta nel budget |
-| [`latenza/scan_modelli_640x512`](latenza/scan_modelli_640x512) | latenza di P- e PN- con ingresso 640×512 (camera Svanström nativa) | chiuso il 23/11: P- 20,5 ms (max 25,3) nel budget di circa 31 ms; PN- 32,8 ms (max 37,3) fuori |
+| [`latenza/scan_modelli_640x512`](latenza/scan_modelli_640x512) | latenza di P- e PN- con ingresso 640×512 (camera Svanström nativa) | chiuso il 23/11: P- 20,5 ms (max 25,3) nel budget di 31,6 ms (pre misurato il 03/12); PN- 32,8 ms (max 37,3) fuori |
 | [`latenza/scan_budget_720p`](latenza/scan_budget_720p) | costo fuori dal modello dello SCAN a 720p (resize, bordo, pre, post) | chiuso il 20/11: 2,6 ms, budget 30,7 ms (i 6,7 ms di prima stiravano l'immagine) |
 | [`latenza/track_costo_ritaglio`](latenza/track_costo_ritaglio) | costo del ritaglio e del resize del crop, INTER_AREA contro INTER_LINEAR | chiuso il 19/11: da 1080p lo SCAN costa 11,5 ms con AREA e 2,9 ms con LINEAR |
 | [`latenza/track_costo_kalman`](latenza/track_costo_kalman) | costo di `KalmanTracker.step` con N oggetti | chiuso il 19/11 |
@@ -81,6 +83,7 @@ Tutte sul Pi 5 (OpenVINO fp16, 4 core, governor performance, lock `runs/.pi.lock
 | [`tracking/taratura_kalman`](tracking/taratura_kalman) | parametri del Kalman da solo con Optuna (F1 e F2 sui droni), per fonte | chiuso il 24/11: F2 totale 0,666 → 0,702 (detector → Kalman) |
 | [`tracking/taratura_kalman_crop`](tracking/taratura_kalman_crop) | parametri di Kalman e crop insieme sul tracker del deploy (P- in SCAN, S- su un crop 256), F2 con vincolo su aerei ed elicotteri | chiuso il 24/11: F2 totale 0,718 (Svanström 0,461, Anti-UAV 0,837); aerei chiamati drone 0,13% contro 3,2% |
 | [`tracking/confronto_p_s_crop`](tracking/confronto_p_s_crop) | P-, S-, Kalman con P- e Kalman con crop (256, 128, 64) a confronto, anche solo sui video con un oggetto | chiuso il 24/11: il crop 256 vince sul totale (0,718 contro S- 0,679), S- da solo vince su Svanström (0,534 contro 0,461); 128 e 64 con i parametri del 256: 0,711 e 0,688 |
+| [`tracking/demo_tempi_pi`](tracking/demo_tempi_pi) | tempo per fotogramma della demo sul Pi 5 (SCAN, TRACK, F2 e F1) sui 49 video di val | chiuso il 04/12: mediane 32,5 (SCAN) e 26,8 (TRACK) ms, p99 SCAN 33,6; 1 % dei fotogrammi oltre il budget, picchi fino a 46 ms |
 
 ## test
 

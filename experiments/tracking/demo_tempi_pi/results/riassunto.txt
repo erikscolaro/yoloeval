@@ -1,0 +1,8 @@
+f2 SCAN  n  5073  mediana  32.5  media  32.5  p99  33.6  max   39.7 ms
+f2 TRACK n 10286  mediana  26.7  media  26.8  p99  28.3  max   44.6 ms
+f2 tutti n 15359  mediana  26.8  media  28.7  p99  33.3  max   44.6 ms
+f2 TRACK 67.0%  fps aggregati 34.9  video 49
+f1 SCAN  n  4416  mediana  32.6  media  32.6  p99  33.5  max   46.0 ms
+f1 TRACK n 10943  mediana  27.0  media  27.1  p99  28.8  max   45.0 ms
+f1 tutti n 15359  mediana  27.1  media  28.7  p99  33.2  max   46.0 ms
+f1 TRACK 71.2%  fps aggregati 34.9  video 49

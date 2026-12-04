@@ -33,4 +33,14 @@ workstation è del collega. `notte.sh` fa due code in parallelo: S- (0.5 D101) s
 ricerca `51f642f1` seed 1 poi 2. A fine lavoro toglie i timer. Log in `runs/notte.log`. I timer sopravvivono al
 logout (linger), non a un riavvio.
 
-**Risultati.** Da riempire.
+**Risultati.** Finito il 02/12/2026 alle 19:49. mAP50 / mAP50-95 sul val (workstation), seed 0, 1, 2 e media ± deviazione
+standard. La potata ha la stessa architettura nei tre seed; latenza e mAP sul Pi in `experiments/pruning/maschere_lr/results`.
+
+| rete | seed 0 | seed 1 | seed 2 | media ± sd |
+|---|---|---|---|---|
+| S- (`21d2b4bd`, `99647a69`, `12af154d`) | 0,8787 / 0,6128 | 0,8744 / 0,6166 | 0,8873 / 0,6168 | 0,8801 ± 0,0066 / 0,6154 ± 0,0023 |
+| potata 51f642f1 (`d0105599`, `cefbaddb`, `c41ddbbd`) | 0,8366 / 0,5671 | 0,8320 / 0,5696 | 0,8315 / 0,5644 | 0,8334 ± 0,0028 / 0,5670 ± 0,0026 |
+
+Sul Pi (04/12, OpenVINO fp16, una misura per seed) la potata vale 30,16 ± 0,22 ms e 0,5663 ± 0,0018 di mAP50-95.
+Alla pari con P- sulla mAP50-95 (0,5683 ± 0,0021) ma 4,4 ms più lenta; sotto P (0,5707 ± 0,0018).
+L'indice `artifacts/finetune/index.json` scrive `seed: 0` per tutte e tre: il seed vero è nei log (`seed=1`, `seed=2`).
