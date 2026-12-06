@@ -1,0 +1,12 @@
+val  P- seed0  mAP50 0.8376  mAP50-95 0.5700  P 0.853  R 0.779  FP/img 0.172  drone AP50-95 0.571
+val  P- seed1  mAP50 0.8337  mAP50-95 0.5654  P 0.835  R 0.775  FP/img 0.196  drone AP50-95 0.573
+val  P- seed2  mAP50 0.8375  mAP50-95 0.5689  P 0.853  R 0.779  FP/img 0.173  drone AP50-95 0.572
+val  S- seed0  mAP50 0.8786  mAP50-95 0.6126  P 0.900  R 0.842  FP/img 0.120  drone AP50-95 0.619
+val  S- seed1  mAP50 0.8753  mAP50-95 0.6167  P 0.891  R 0.849  FP/img 0.134  drone AP50-95 0.611
+val  S- seed2  mAP50 0.8871  mAP50-95 0.6165  P 0.883  R 0.848  FP/img 0.144  drone AP50-95 0.610
+test P- seed0  mAP50 0.7821  mAP50-95 0.5564  P 0.764  R 0.746  FP/img 0.283  drone AP50-95 0.599
+test P- seed1  mAP50 0.7843  mAP50-95 0.5605  P 0.777  R 0.758  FP/img 0.267  drone AP50-95 0.625
+test P- seed2  mAP50 0.7940  mAP50-95 0.5644  P 0.783  R 0.752  FP/img 0.256  drone AP50-95 0.602
+test S- seed0  mAP50 0.8361  mAP50-95 0.6139  P 0.837  R 0.811  FP/img 0.193  drone AP50-95 0.640
+test S- seed1  mAP50 0.8389  mAP50-95 0.6201  P 0.820  R 0.826  FP/img 0.222  drone AP50-95 0.663
+test S- seed2  mAP50 0.8377  mAP50-95 0.6140  P 0.817  R 0.837  FP/img 0.229  drone AP50-95 0.669

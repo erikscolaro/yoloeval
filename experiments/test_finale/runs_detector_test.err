@@ -1,0 +1,2 @@
+/home/scolaroe/Desktop/yoloeval/experiments/tracking/crop_zoom_map/run.py:112: RuntimeWarning: Mean of empty slice
+  return {k: [float(np.nanmean(v[:1])), float(np.nanmean(v))] for k, v in ap.items()}   # [AP50, AP50-95]
