@@ -26,7 +26,7 @@ Uguale alla ricerca di PN- in `scripts/catena_pn.sh` (SGD lr 0,01, forza 2, stim
 
 - `strategy.search.nas.lrf=0.01` e `nas.cos_lr=true`: lr delle maschere da 0,01 a 0,0001 a coseno;
 - `strategy.search.pit.select=last`: la rete è quella dell'ultima epoca (opzione nuova di yolopit, branch
-  `esplora/maschere-last` al momento della prova, in main dal 19/11/2026, commit 5176375);
+  `esplora/maschere-last` al momento della prova, in main dal 19/11/2026, commit 2956c31);
 - `save_period=1` nella ricerca e nel training da zero: un checkpoint per epoca, con le maschere (`pit_state_dict`)
   nella ricerca.
 
@@ -60,7 +60,7 @@ differenze di millesimi: né il lr a coseno né la scelta fra best e last la ren
 
 ### Temperatura delle maschere (18/11, `rifai_temp.sh`, ricerca `51f642f1`)
 
-Come sopra più `pit.temperature=0.1` (yolopit `esplora/maschere-last`, in main da 5176375): nel forward di training la maschera di un
+Come sopra più `pit.temperature=0.1` (yolopit `esplora/maschere-last`, in main da 2956c31): nel forward di training la maschera di un
 blocco è `sigmoid((|alpha| - 0,5)/T)`, T da 0,1 a 0,001, ultime 3 epoche nette; costo, validazione ed export netti.
 
 | | senza temperatura (`c0d7cb3f`) | con temperatura (`51f642f1`) |

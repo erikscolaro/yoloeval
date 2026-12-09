@@ -2,7 +2,7 @@
 piu' vicino alla soglia (|alpha| piu' alto) in giu', finche' la latenza stimata resta entro il target. Scrive pruned.pt
 e meta.json in <out>, con search_key <chiave>, cosi' stage=finetune lo trova come una ricerca qualsiasi.
 
-    PYTHONPATH=<yolopit >= 5176375> .venv/bin/python riempi.py <search_dir> <epochN.pt> <target_ms> <out_dir> <chiave>
+    PYTHONPATH=<yolopit >= 2956c31> .venv/bin/python riempi.py <search_dir> <epochN.pt> <target_ms> <out_dir> <chiave>
 """
 import copy
 import json

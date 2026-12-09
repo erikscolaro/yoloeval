@@ -43,7 +43,7 @@ jinja2
 
 # ricerca PIT e fine-tuning dei modelli potati (porta con se' PLiNIO a un commit fisso).
 # yolopit 0.3.0; commit invece del tag: i tag non si pubblicano da questa sessione.
-yolopit @ git+https://github.com/erikscolaro/yolopit.git@2378266eda7edc380247e53622291eb9cf46eb8c
+yolopit @ git+https://github.com/erikscolaro/yolopit.git@68c9740078747d06a8d5964f44f3cf98f5d9b44f
 
 # test
 pytest>=8
