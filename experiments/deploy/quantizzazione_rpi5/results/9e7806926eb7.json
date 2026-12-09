@@ -30,7 +30,7 @@
     "executorch": null,
     "axelera_sdk": null,
     "metis_dkms": "1.7.16",
-    "git_sha": "a5403ba-dirty",
+    "git_sha": "09d0d68-dirty",
     "python": "3.13.5",
     "os": "Debian GNU/Linux 13 (trixie)",
     "kernel": "6.18.50+rpt-rpi-2712",
