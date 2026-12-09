@@ -83,7 +83,7 @@ def main():
         return [rileva(req, hw, im, conf) for im in images]
 
     soglie = np.array([p["maschera"][n] for n in NOMI]) if p.get("maschera") else None
-    maschera = soglie is not None
+    maschera = soglie is not None and p.get("maschera_on", True)
     if a.meta:
         pass
     elif a.schermo_intero:

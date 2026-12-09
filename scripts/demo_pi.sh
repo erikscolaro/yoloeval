@@ -9,7 +9,8 @@
 #   scripts/demo_pi.sh fine                           chiude la demo e spegne il desktop: il Pi torna libero per i benchmark
 #   scripts/demo_pi.sh oc on|off|stato                overclock per un avvio (scripts/rpi5_oc.sh)
 # MODO: f2 (default, il deploy), f1 (prova 840), e f2-maschera, f1-maschera (in SCAN solo box sopra la F1 per classe di P-).
-# Sempre rescan=0 (niente SCAN periodico) e vote=0.95 (classe stabile); k=v cambia un parametro (es. min_hits=2).
+# Di default rescan=0 (niente SCAN periodico) e vote=0.95 (classe stabile), tolti con DEMO_DEFAULT= (vuota) per avere
+# i parametri tarati come sulla workstation; k=v cambia un parametro (es. min_hits=2).
 # Ogni avvio copia sul Pi programma, modelli, parametri e i video nuovi (~/bench/demo, ~/Videos/demo e demo640) e tiene il
 # lock del Pi (runs/.pi.lock) finche' la demo e' aperta. Tasti nella finestra: spazio pausa, n video dopo, m maschera, q esce.
 set -euo pipefail
@@ -28,14 +29,15 @@ prepara() {  # prepara [k=v ...]: i tre parametri_<modo>.json (f2, f2-maschera, 
   [[ -f $TRACK/best.xml ]] || { echo "manca l'export di S- a crop 256: python run.py stage=export model=yolo26 model.width=0.5 model.depth=D101 deploy=crop256 quantization=fp16 backend=openvino hardware=rpi5" >&2; exit 1; }
   local t; t=$(mktemp -d); trap 'rm -rf "$t"' RETURN
   mkdir -p "$t/src" "$t/video"
-  local modo pr ma
-  for modo in f2 f2-maschera f1 f1-maschera; do
-    pr=${modo%%-*}; ma=$([[ $modo == *maschera ]] && echo "$SOGLIE" || echo no)
+  local modo pr on
+  for modo in f2 f2-maschera f1 f1-maschera; do   # soglie sempre, cosi' il tasto m funziona in ogni modo; on: stato iniziale
+    pr=${modo%%-*}; on=$([[ $modo == *maschera ]] && echo 1 || echo 0)
     "$PY" -c 'import json, sys; from dataclasses import asdict; from tools.predict_video import applica_par, preset
-k, t, c = applica_par(*preset(sys.argv[1]), ["rescan=0", "vote=0.95", *sys.argv[4:]])
-m = {c: v[0] for c, v in json.load(open(sys.argv[3]))["per_classe"].items()} if sys.argv[3] != "no" else None
-json.dump({"kalman": asdict(k), "track": t, "crop": c, "maschera": m}, open(sys.argv[2], "w"), indent=1)' \
-      "${PRESET[$pr]}" "$t/parametri_$modo.json" "$ma" "$@"
+k, t, c = applica_par(*preset(sys.argv[1]), sys.argv[5:])
+m = {c: v[0] for c, v in json.load(open(sys.argv[3]))["per_classe"].items()}
+json.dump({"kalman": asdict(k), "track": t, "crop": c, "maschera": m, "maschera_on": sys.argv[4] == "1"},
+          open(sys.argv[2], "w"), indent=1)' \
+      "${PRESET[$pr]}" "$t/parametri_$modo.json" "$SOGLIE" "$on" ${DEMO_DEFAULT-rescan=0 vote=0.95} "$@"
     printf '[Desktop Entry]\nType=Application\nName=Demo %s\nComment=Tracker Kalman con crop, %s\nExec=%s/avvia.sh %s\nIcon=video-display\nTerminal=false\nCategories=AudioVideo;\n' \
       "$modo" "$modo" "$R" "$modo" > "$t/demo-$modo.desktop"
   done

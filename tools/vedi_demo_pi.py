@@ -3,7 +3,7 @@ di tools/predict_video.py (bande, spia DRONE, pulsanti, scia, crop trasparente c
 In rete passano solo i metadati (0,3-2 KB a fotogramma); il fotogramma lo legge la workstation dalla sua copia
 (data/tracking/_demo640, la stessa che scripts/demo_pi.sh copia sul Pi).
 
-    python tools/vedi_demo_pi.py [--modo f2|f2-maschera|f1|f1-maschera] [--video data/tracking/_demo640] [--allarme 15]
+    python tools/vedi_demo_pi.py [--modo f2|f2-maschera|f1|f1-maschera] [--video data/tracking/_demo640] [--allarme 15] [--scia]
 
 Tasti e pulsanti: spazio pausa, . passo, n/p video dopo/prima, m maschera (vanno al Pi), t scia (solo qui), Esc esce.
 FPS e ms sono quelli del Pi. Niente barra dei fotogrammi: il Pi non salta dentro il video.
@@ -27,7 +27,6 @@ from tools.predict_video import (ALFA_CROP, DOPO, ESCI, PRIMA, UI, conta_drone, 
 R = "/home/bench/bench/demo"
 NOMI = {0: "drone", 1: "airplane", 2: "helicopter", 3: "bird"}
 FINESTRA = "demo pi"
-TASTI = "spazio pausa | . passo | t scia | m maschera | n/-> dopo | p/<- prima | Esc esci"
 AL_PI = {"pausa": " ", "passo": ".", "maschera": "m", DOPO: "n", PRIMA: "p", ESCI: "q"}
 
 
@@ -64,7 +63,7 @@ def quadro(img, d, scie, serie, a, pausa):
     pulsanti = ([("<< prima", PRIMA), ("riprendi" if pausa else "pausa", "pausa"), ("passo", "passo"), ("dopo >>", DOPO),
                  ("scia: si" if UI.scia else "scia: no", "scia")]
                 + ([("maschera: si" if d["masc"] else "maschera: no", "maschera")] if d["masc"] is not None else []))
-    q, UI.rett = cornice(img, righe, spia(serie, a.allarme), TASTI, pulsanti)
+    q, UI.rett = cornice(img, righe, spia(serie, a.allarme), "", pulsanti)
     return q
 
 
@@ -75,7 +74,9 @@ def main():
     ap.add_argument("--host", default="rpi5")
     ap.add_argument("--allarme", type=int, default=15, help="fotogrammi di fila con classe drone per la spia rossa (0: spenta)")
     ap.add_argument("--zoom", type=float, default=2.0, help="ingrandimento della finestra")
+    ap.add_argument("--scia", action="store_true", help="parte con la scia accesa (come il tasto t)")
     a = ap.parse_args()
+    UI.scia = a.scia
     pi = subprocess.Popen(["ssh", "-o", "BatchMode=yes", a.host, f"{R}/avvia.sh {a.modo} meta"],
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
     righe = queue.Queue()

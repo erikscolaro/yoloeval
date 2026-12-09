@@ -52,7 +52,7 @@ VIDEO = {".mp4", ".avi", ".mov", ".mkv", ".webm", ".m4v"}
 def cornice(img, righe, allarme, sotto, pulsanti=()):
     """Il fotogramma con una banda nera sopra (stato e spia DRONE) e una sotto (tasti), cosi' le scritte non coprono il
     video e si leggono a ogni risoluzione. allarme: None spia spenta (--allarme 0), [] grigia, [id...] rossa.
-    pulsanti: [(etichetta, azione)] disegnati a sinistra nella banda sotto; restituisce anche i loro rettangoli
+    pulsanti: [(etichetta, azione)] nella banda sotto, a sinistra o al centro se sotto e' vuoto; restituisce anche i loro rettangoli
     [(x0, y0, x1, y1, azione)] nelle coordinate del quadro, per i clic."""
     h, w = img.shape[:2]
     sc = float(np.clip(w / 1280 * 0.8, 0.45, 1.3))
@@ -70,7 +70,8 @@ def cornice(img, righe, allarme, sotto, pulsanti=()):
         tw = cv2.getTextSize(t, cv2.FONT_HERSHEY_SIMPLEX, sc, 2)[0][0]
         cv2.putText(q, t, (w - 2 * r - 30 - tw, alto // 2 + lh // 3), cv2.FONT_HERSHEY_SIMPLEX, sc, c if allarme else
                     (200, 200, 200), max(1, round(2 * sc)), cv2.LINE_AA)
-    x, rett = 10, []
+    larg = [cv2.getTextSize(e, cv2.FONT_HERSHEY_SIMPLEX, sc, 1)[0][0] + lh // 2 + lh // 3 for e, _ in pulsanti]
+    x, rett = 10 if sotto else (w - sum(larg) + lh // 3) // 2, []
     for etichetta, azione in pulsanti:
         tw = cv2.getTextSize(etichetta, cv2.FONT_HERSHEY_SIMPLEX, sc, 1)[0][0]
         r = (x, alto + h + lh // 6, x + tw + lh // 2, alto + h + basso - lh // 6, azione)
@@ -80,8 +81,9 @@ def cornice(img, righe, allarme, sotto, pulsanti=()):
                     max(1, round(1.5 * sc)), cv2.LINE_AA)
         rett.append(r)
         x = r[2] + lh // 3
-    cv2.putText(q, sotto, (x + lh // 3, alto + h + lh), cv2.FONT_HERSHEY_SIMPLEX, sc, (255, 255, 255),
-                max(1, round(1.5 * sc)), cv2.LINE_AA)
+    if sotto:
+        cv2.putText(q, sotto, (x + lh // 3, alto + h + lh), cv2.FONT_HERSHEY_SIMPLEX, sc, (255, 255, 255),
+                    max(1, round(1.5 * sc)), cv2.LINE_AA)
     return q, rett
 
 

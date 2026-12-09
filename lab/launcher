@@ -581,7 +581,9 @@ predict_video() {  # guidata, ricette pronte (file in lab/ricette/predict) su un
   [[ -e $src ]] || { wt --msgbox "$src non esiste."; return; }
   set -- $arg
   PAR_OVR=()
+  DOVE=ws
   if [[ " $* " == *" --preset "* ]]; then x="$*"; x=${x#*--preset }; prima_di_avviare "${x%% *}" || return; fi
+  [[ $DOVE == pi ]] && { sul_pi "$PWD/$1" "${@:2}" $(par_args); return; }
   lancia predict "$PY -m tools.predict_video $PWD/$1 $(printf %q "$src") ${*:2}$(par_args) --imgsz 640${SRC_FONTE:+ --fonte $SRC_FONTE} --out $(printf %q "$PWD/predict/risultati/${f//\//_}__$nome")"
 }
 PAR_OVR=()   # parametri del tracker cambiati a mano (chiave=valore), per --par di predict_video e demo_pi.sh
@@ -627,15 +629,31 @@ PY
     esac
   done
 }
-prima_di_avviare() {  # prima_di_avviare PRESET: ultimo passo di ricette e guidata, avvia o cambia i parametri del tracker
+DOVE=ws   # dove gira il predict scelto in prima_di_avviare: ws (questa workstation) o pi (Raspberry Pi 5, finestra qui)
+prima_di_avviare() {  # prima_di_avviare PRESET: ultimo passo di ricette e guidata, avvia (qui o sul Pi) o cambia i parametri
   local x
-  PAR_OVR=()
+  PAR_OVR=(); DOVE=ws
   while true; do
     x=$(wt --menu "Pronto. Parametri del tracker: $([[ ${#PAR_OVR[@]} -gt 0 ]] && echo "${#PAR_OVR[@]} cambiati (${PAR_OVR[*]})" || echo "tutti tarati")." 0 0 0 \
-        avvia "lancia il predict" parametri "vedi e cambia i parametri del tracker") || return 1
+        avvia "lancia il predict su questa workstation" \
+        avvia-pi "stessa ricetta sul Raspberry Pi 5, finestra qui (solo kalman-crop, P- e S- crop 256; video della demo)" \
+        parametri "vedi e cambia i parametri del tracker") || return 1
     [[ $x == avvia ]] && return 0
+    [[ $x == avvia-pi ]] && { DOVE=pi; return 0; }
     edita_parametri "$1"
   done
+}
+sul_pi() {  # sul_pi ARGOMENTI DI predict_video: la stessa ricetta sul Pi con scripts/demo_pi.sh, stessi parametri tarati
+  local a=" $* " p modo kv=() ok=1
+  # il Pi ha solo gli export di P- (e7d00a5f, SCAN a 640) e S- (21d2b4bd, crop 256) e i preset F2 e F1
+  [[ $a == *" --kalman-crop "* && $1 == *e7d00a5f/best.pt && $a == *"--track-model "*"21d2b4bd/best.pt "* ]] || ok=0
+  [[ $a != *" --crop-size "* || $a == *" --crop-size 256 "* ]] || ok=0
+  p=${a#*--preset }; p=$(basename "${p%% *}")
+  case $p in kalman_crop_f2_val.json) modo=f2 ;; kalman_crop_f1_val.json) modo=f1 ;; *) ok=0 ;; esac
+  ((ok)) || { wt --msgbox "Sul Pi gira solo kalman-crop con P- in SCAN, S- sul crop 256 e il preset F2 o F1 di taratura_kalman_crop: questa ricetta no."; return; }
+  [[ $a == *" --maschera-scan "* ]] && modo+=-maschera
+  set -- $a; while (($#)); do [[ $1 == --par ]] && kv+=("$2"); shift; done
+  lancia demo-pi "DEMO_DEFAULT= scripts/demo_pi.sh avvia $modo ${kv[*]}"   # DEMO_DEFAULT vuota: niente vote=0.95 della demo
 }
 par_args() { local e; for e in "${PAR_OVR[@]}"; do printf ' --par %s' "$e"; done; }
 scegli_conf() {  # scegli_conf CARTELLA_PESI: soglia dal menu, con le consigliate (F1 massimo sul val) del modello
@@ -699,8 +717,9 @@ predict_guidata() {  # poche scelte veloci: fonte, tracker, modelli dalla lista,
     conf=$(scegli_conf "$m") || return
     nome=${f}__solo-detector_${sm}_conf$conf; conf="--conf $conf"
   fi
-  PAR_OVR=()
+  PAR_OVR=(); DOVE=ws
   if [[ $kf != no ]]; then x=${conf#*--preset }; prima_di_avviare "${x%% *}" || return; fi
+  [[ $DOVE == pi ]] && { sul_pi "$PWD/$m/best.pt" $conf $(par_args); return; }
   src=$SRC_DIR
   lancia predict "$PY -m tools.predict_video $PWD/$m/best.pt $(printf %q "$src") $conf$(par_args) --imgsz 640${SRC_FONTE:+ --fonte $SRC_FONTE} --out $(printf %q "$PWD/predict/risultati/$nome")"
 }
