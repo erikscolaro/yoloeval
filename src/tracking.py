@@ -1,4 +1,4 @@
-"""Tracker con filtro di Kalman per migliorare la classe e la box delle detection su video (docs/tracker.md).
+"""Tracker con filtro di Kalman per migliorare la classe e la box delle detection su video (README.md, Tracker).
 
 Un filtro per oggetto, stato [cx, cy, w, h, vx, vy, vw, vh] a velocita' costante, dt in secondi. Associazione a due
 soglie come ByteTrack, con la distanza di Mahalanobis fra misura e predizione (come DeepSORT) e non con l'IoU: un

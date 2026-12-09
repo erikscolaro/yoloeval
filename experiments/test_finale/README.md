@@ -38,4 +38,4 @@ Uscita: `results/detector_test.{json,txt}`, log `runs_detector_test.log`.
 ## Tracker sul test (01/12/2026)
 
 `tracker_test.py`: `results/tracker_test_pi.*` (configurazione del Pi, usata nella tesi) e `tracker_test_optuna.*`.
-Commento in `docs/risultati_tracker.md` (Efficacia sul test).
+Commento in la tesi, capitolo dei test.

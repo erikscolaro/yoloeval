@@ -1,6 +1,6 @@
 # Quale crop rende di più in mAP
 
-**Scopo**: scegliere lo zoom del crop adattativo (`src/crop_tracker.py`, `docs/tracker.md`) in base alla precisione:
+**Scopo**: scegliere lo zoom del crop adattativo (`src/crop_tracker.py`, `README.md, Tracker`) in base alla precisione:
 quanti pixel deve occupare l'oggetto nel crop perché P- lo trovi e lo classifichi meglio, per classe e per fascia di
 grandezza.
 

@@ -3,7 +3,7 @@
 Questo esperimento misura le LUT di latenza delle conv potabili del nano YOLO26 (N, larghezza 0.25,
 D126) sul Raspberry Pi 5. Ingresso sempre 640×640, 4 classi. Le LUT servono allo stimatore di latenza
 per la potatura per canale (PIT, `~/Desktop/yolopit`): vedi
-`docs/NEW_MASTERPLAN.md` (sezione 11, fase 4a).
+`masterplan, in docs/archivio_md.tar.gz` (sezione 11, fase 4a).
 
 **Stato (13/11):** chiuso. LUT completa, 71 328 punti × 3 ripetizioni (+ 6 sui 1 123 punti instabili), 220 722
 misure in 74 h dal 06/11 al 09/11, nessuna pausa termica né throttling (massimo 52 °C). La procedura (rete, misura,

@@ -23,7 +23,7 @@ l'ID, quelle grezze del modello sottili e grigie. Con --kalman il modello gira a
 poi un crop --crop-size per ogni track centrato sulla predizione del Kalman, re-scan ogni --rescan fotogrammi e dopo un
 miss, fotogramma intero anche con piu' di --max-crops track. I crop sono i riquadri bianchi; in alto lo stato e il tempo del passo (modello + crop + tracker).
 --track-model S.pt (con --kalman-crop): modello per i crop in TRACK; MODELLO.pt resta quello dello SCAN (per esempio
-P- per lo SCAN e S- per il TRACK, come in docs/tracker.md). Senza, un solo modello fa tutte e due.
+P- per lo SCAN e S- per il TRACK, come in README.md, Tracker). Senza, un solo modello fa tutte e due.
 --preset FILE.json: parametri tarati da Optuna, letti dai risultati: experiments/tracking/taratura_kalman/results/
 kalman_f1|f2_<studio>_val.json (Kalman) o experiments/tracking/taratura_kalman_crop/results/kalman_crop_f2_val.json (Kalman,
 soglie e R di S- in TRACK, crop). Le opzioni del Kalman scritte a mano (--min-hits 2, --hi 0.3, ...) prevalgono sul preset.

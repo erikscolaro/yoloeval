@@ -539,7 +539,7 @@ for split in ("train", "val", "test", "calib"):
 print("classi:", spec.get("names"))
 PY
 }
-PESI_SCAN=artifacts/weights/yolo26w0.125_D101_air_detection_all_e300_e7d00a5f   # P-, docs/tracker.md
+PESI_SCAN=artifacts/weights/yolo26w0.125_D101_air_detection_all_e300_e7d00a5f   # P-, README.md, Tracker
 PESI_TRACK=artifacts/weights/yolo26w0.5_D101_air_detection_all_e300_21d2b4bd    # S-
 lista_pesi() {  # lista_pesi CONSIGLIATO NOME: coppie per wt --menu, "(sigla) cartella", il consigliato in cima
   local d visti=" " dirs=()

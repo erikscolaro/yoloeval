@@ -1,4 +1,4 @@
-"""Tracker di Kalman con crop adattativo (docs/tracker.md, livello B): il Kalman decide dove far guardare il modello.
+"""Tracker di Kalman con crop adattativo (README.md, Tracker, livello B): il Kalman decide dove far guardare il modello.
 
 - SCAN: il modello gira sul fotogramma intero ridotto con INTER_AREA (scan_imgsz), quando non ci sono track confermati, ogni `rescan`
   fotogrammi, dopo piu' di `tolleranza` fotogrammi di fila in cui un track confermato non ha trovato detection nel suo
