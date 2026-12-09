@@ -1,0 +1,2 @@
+# P- con il solo Kalman, senza crop, parametri di Optuna con F1 (tarati sulla stessa fonte)
+PESI_SCAN/best.pt --kalman --preset experiments/tracking/taratura_kalman/results/kalman_f1_STUDIO_val.json
