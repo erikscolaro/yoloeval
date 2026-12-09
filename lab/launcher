@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Configuratore e launcher degli esperimenti (TUI in bash puro). Costruisce solo righe di comando di run.py o degli
-# script: opzioni da conf/<gruppo>/, help da docs/config/, ricette in lab/ricette/, nessuno YAML modificato.
+# script: opzioni da conf/<gruppo>/, help da lab/config_doc/, ricette in lab/ricette/, nessuno YAML modificato.
 # Ogni run va in runs/ con i suoi comandi in testa.
 #   lab/launcher
 set -uo pipefail
@@ -201,21 +201,21 @@ budget_riga() {  # "budget 33.3 ms - pre 1.8 - post 0.9 = modello 30.6 ms", dall
 }
 ha_step() { [[ " ${STEPS[*]} " == *" $1 "* ]]; }
 
-stage_help() {  # riga di docs/config/stage.yaml: "#   train     -> ..."
+stage_help() {  # riga di lab/config_doc/stage.yaml: "#   train     -> ..."
   [[ $1 == lut ]] && { echo "scripts/build_lut.sh: LUT e fit dello stimatore di latenza (~40 h sul Pi, riprende)"; return; }
-  grep -E "^  #   $1 +->" docs/config/stage.yaml | sed -E 's/^  #   [a-z]+ +-> //' | head -1
+  grep -E "^  #   $1 +->" lab/config_doc/stage.yaml | sed -E 's/^  #   [a-z]+ +-> //' | head -1
 }
 
-doc_help() {  # doc_help gruppo chiave: la riga della chiave e i commenti sotto, da docs/config/<gruppo>.yaml
-  local f=docs/config/$1.yaml k=${2##*.}
-  [[ -f $f ]] || f=docs/config/config.yaml
+doc_help() {  # doc_help gruppo chiave: la riga della chiave e i commenti sotto, da lab/config_doc/<gruppo>.yaml
+  local f=lab/config_doc/$1.yaml k=${2##*.}
+  [[ -f $f ]] || f=lab/config_doc/config.yaml
   # shortcut: cerca solo l'ultimo pezzo della chiave; con due chiavi omonime nel file prende la prima
   awk -v k="$k" '
     f && /^[[:space:]]*#/ { sub(/^[[:space:]]*#[[:space:]]?/, ""); print; next }
     f { exit }
     $0 ~ "^[[:space:]]*" k ":" { f = 1 }' "$f"
 }
-help_campo() { local h; h=$(doc_help "${1%%.*}" "$1"); echo "$1"; echo; echo "${h:-(nessun help in docs/config/)}"; }
+help_campo() { local h; h=$(doc_help "${1%%.*}" "$1"); echo "$1"; echo; echo "${h:-(nessun help in lab/config_doc/)}"; }
 
 flat() {  # flat STAGE: chiave<TAB>valore della config composta; se non si compone, l'errore di Hydra su stderr
   local y

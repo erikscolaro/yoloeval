@@ -1,0 +1,95 @@
+# Riferimento dei campi di conf/quantization/<nome>.yaml
+#
+# Solo quantizzazione post-training: la QAT e' fuori scope.
+
+name: int8
+  # OBBLIGATORIO. Compare nei risultati e nell'export_key.
+  # Quelli che esistono: fp32 | fp16 | int8
+
+precision: int8
+  # OBBLIGATORIO. Valori: fp32 | fp16 | int8
+  # Guida l'export: fp32 esporta e basta, fp16 fa il cast del grafo, int8
+  # attiva la calibrazione. Confrontato anche con build.quantize del backend.
+
+method: ptq
+  # Descrittivo. Valori in uso: null (fp32) | cast (fp16) | ptq (int8)
+
+calibration:
+  # null per fp32 e fp16. Obbligatorio per int8.
+  n_samples: 512
+    # Intero: quante immagini per la calibrazione. Per Axelera 100-400, oltre
+    # non cambia niente.
+  source: calib
+    # Quale split del data yaml usare: calib | train | val | test. Deve
+    # esistere nel data yaml, altrimenti errore. `calib` e' uno split dedicato,
+    # disgiunto da val e test: calibrare sui dati su cui poi si misura la mAP
+    # renderebbe ottimistico il calo dell'INT8.
+  shuffle_seed: 42
+    # Intero FISSO. La lista viene ordinata e poi mescolata con questo seed,
+    # cosi' il calibration set e' identico per ogni artefatto: cambiarlo fra
+    # due quantizzazioni significa attribuire alla quantizzazione differenze
+    # che dipendono dalle immagini scelte. Se lo ometti viene usato `seed` di
+    # config.yaml.
+  cache: true
+    # true | false. La lista usata viene comunque salvata in calibration.json
+    # accanto all'artefatto, quindi e' ispezionabile.
+
+validation:
+  # null per fp32: e' il riferimento, non c'e' niente da validare.
+  max_abs_diff: 0.05
+    # Float. Solo per la testa one-to-many ([1, 4+nc, anchors]). Differenza
+    # massima ammessa fra l'output dell'artefatto e quello FP32 sullo stesso
+    # batch fisso. Oltre, l'artefatto e' `degraded`: resta in tabella,
+    # segnalato, perche' i suoi numeri di latenza non sono confrontabili con
+    # gli altri.
+  min_match_rate: 0.90
+    # Float in [0, 1]. Solo per la testa one-to-one ([1, max_det, 6]), dove i
+    # tensori non si confrontano elemento per elemento: si tengono le
+    # detection con score >= 0.25 e si accoppiano per classe e IoU >= 0.7
+    # (default di Ultralytics). Frazione minima di detection accoppiate sul
+    # totale del lato che ne ha di piu'. Sotto, `degraded`.
+  max_score_diff: 0.10
+    # Float. Solo testa one-to-one: scarto massimo di score fra due
+    # detection accoppiate. Oltre, `degraded`.
+  map50_drop_tolerance: 0.02
+    # Float. Calo di mAP@50 ammesso rispetto al modello allenato. Oltre,
+    # `degraded`.
+
+backend_args:
+  # Come la precisione viene chiesta a ciascun backend. La chiave e' il `name`
+  # del backend; un backend assente da qui riceve i suoi default.
+  tensorrt: ["--int8"]
+    # Lista di flag aggiunti alla riga di trtexec in fase di build.
+    # Per int8 l'ONNX di partenza e' gia' QDQ, quindi trtexec non calibra da
+    # solo con dati casuali: usa le scale che ci sono nel grafo.
+  onnxruntime:
+    # Argomenti del QDQ comune a onnxruntime, openvino_qdq e TensorRT. Lo schema e' fisso
+    # (src/stages/quantize.py): QDQ, pesi int8 simmetrici per canale, attivazioni int8
+    # simmetriche (zero point nullo), l'unico che accettano tutti e tre.
+    quantize_op_types: [Conv, Gemm, MatMul]
+      # Lista di op_type ONNX | null. Si quantizzano solo i nodi di questi tipi,
+      # gli altri restano in float; null quantizza tutto. Default come Ultralytics:
+      # solo i nodi con pesi, perche' la coda della testa in int8 (box 0-640 e
+      # score 0-1 con una sola scala) porta tutti gli score a 0. Vale per i backend QDQ
+      # (onnxruntime, openvino_qdq, tensorrt); i probe lo ignorano.
+    quantize_exclude_op_types: [Softmax]
+      # Lista di op_type | assente. Restano in float anche se in quantize_op_types
+      # (o con quantize_op_types: null). Vedi int8_full.yaml.
+    quantize_exclude_regex: ['^/(model|net/layers)\.23/...']
+      # Lista di regex | assente. Restano in float i nodi il cui nome corrisponde:
+      # in int8_full la coda della testa (decode, ultima conv di box e score, TopK).
+    calibration_method: minmax
+      # minmax (default) | percentile | entropy. Metodo del calibratore di
+      # onnxruntime: minmax prende min e max assoluti sul calibration set.
+    calibration_options:
+      CalibMovingAverage: true
+      CalibMovingAverageConstant: 0.01
+      CalibPercentile: 99.999
+      # Dict | assente. extra_options del calibratore di onnxruntime:
+      # CalibMovingAverage(+Constant) per minmax, CalibPercentile per percentile
+      # (float: percentile del calibratore Percentile, es. 99.999),
+      # CalibMaxIntermediateOutputs per tutti. entropy con quantize_static usa 128/128
+      # bin (non modificabili) e coincide con minmax. Vedi int8_full_{minmax,pct}.yaml.
+  openvino:
+    preset: performance
+      # performance | mixed

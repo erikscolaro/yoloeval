@@ -35,7 +35,7 @@ compute:
   cpu_8: {device: cpu, n_cores: 8, requires_freq: [maxn, w30]}
   cpu_12: {device: cpu, n_cores: 12, requires_freq: [maxn]}
 
-# Tetti da datasheet per il roofline (facoltativi, vedi docs/config/hardware.yaml): dipendono
+# Tetti da datasheet per il roofline (facoltativi, vedi lab/config_doc/hardware.yaml): dipendono
 # dalla variante del modulo e dal profilo nvpmodel. Da compilare dalla scheda tecnica, per
 # esempio:
 # peaks:

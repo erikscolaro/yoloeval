@@ -37,3 +37,10 @@ experiments/**/runs/
 .old/
 runs/
 predict/
+
+# documentazione locale: mai versionata (quello che serve sta nel README)
+docs/
+# ricette del predict: versionate, a differenza delle altre di lab/ricette
+!lab/ricette/predict/
+!lab/ricette/predict/*.ricetta
+lab/ricette/predict/vecchie/

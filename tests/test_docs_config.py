@@ -1,4 +1,4 @@
-"""I riferimenti in docs/config/ devono restare allineati ai config veri.
+"""I riferimenti in lab/config_doc/ devono restare allineati ai config veri.
 
 Una documentazione che invecchia e' peggio di nessuna documentazione: chi la
 legge scrive un campo che non esiste piu' e non se ne accorge finche' non gli
@@ -16,7 +16,7 @@ import yaml
 
 from tests.conftest import ROOT
 
-DOCS = ROOT / "docs" / "config"
+DOCS = ROOT / "lab" / "config_doc"
 CONF = ROOT / "conf"
 
 #: sezioni le cui chiavi sono nomi scelti da chi scrive il file (un profilo,
@@ -57,7 +57,7 @@ def test_ogni_campo_usato_e_documentato(gruppo):
         usate |= chiavi(carica(f)) - {"defaults"}   # lista di Hydra, non un campo
     mancanti = usate - riferimento
     assert not mancanti, (
-        f"campi usati in conf/{gruppo}/ ma assenti da docs/config/{gruppo}.yaml: "
+        f"campi usati in conf/{gruppo}/ ma assenti da lab/config_doc/{gruppo}.yaml: "
         f"{sorted(mancanti)}"
     )
 
@@ -68,7 +68,7 @@ def test_config_globale_documentato():
     # `defaults` e' una lista, non un dizionario: entra come chiave e basta
     mancanti = {k for k in usate - riferimento if not k.startswith("hydra.")}
     assert not mancanti, (
-        f"campi in conf/config.yaml assenti da docs/config/config.yaml: "
+        f"campi in conf/config.yaml assenti da lab/config_doc/config.yaml: "
         f"{sorted(mancanti)}"
     )
 

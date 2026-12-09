@@ -1,0 +1,137 @@
+# Riferimento dei campi di conf/strategy/<nome>.yaml
+#
+# La strategia decide come si arriva ai pesi che vanno all'export:
+#   baseline -> il modello di stage=train (solo Ultralytics)
+#   pit      -> stage=search (ricerca PIT con yolopit) e stage=finetune sul modello potato,
+#               su pretrain_dataset
+# E' un asse della matrice: `-m strategy=baseline,pit_duccio` confronta le due.
+#
+# Con method: pit il gruppo entra nella chiave della ricerca (search_key) insieme al
+# training_key, alla versione di yolopit e a model.imgsz: cambiare un campo vuol dire una
+# ricerca nuova. Con la baseline non entra in nessuna chiave.
+
+defaults:
+  # Facoltativo. Parte da un'altra strategia del gruppo e cambia solo i campi scritti sotto,
+  # es. una variante di pit_duccio che cambia solo search.pit.n.
+  - pit_duccio
+  - _self_
+
+name: pit_duccio
+  # OBBLIGATORIO. Stringa. Finisce nei risultati (axes.strategy) e nel nome degli export
+  # (yolo26n-pit_duccio_...).
+method: pit
+  # OBBLIGATORIO. ultralytics | pit
+n_source: cpu_1
+  # Facoltativo, solo con search.pit.n: auto. Da quale compute target del probe prendere N
+  # (default: il compute_target della config). Su CPU cpu_1 e' il caso peggiore.
+probe:
+  # Facoltativo, solo con search.pit.n: auto. Se il probe per board, n_source, precisione e
+  # backend manca, lo stadio che chiede N (search, finetune, export, benchmark) lo lancia da
+  # solo, lo annuncia nel log e poi prosegue; in dry-run lo annuncia soltanto.
+  backend: onnxruntime
+    # Backend del probe da cui prendere N, per qualunque backend di export: un export
+    # tensorrt int8 usa l'N del probe onnxruntime int8. Il probe supporta onnxruntime e
+    # onnxruntime_py.
+  stage: null
+    # Preset di conf/stage/ (probe | probe_edge). null: probe_edge per la CPU delle board
+    # remote, probe per GPU e workstation.
+  freq_target: null
+    # Profilo della board durante il probe. null: il freq_target della config se la board lo
+    # dichiara, altrimenti il primo profilo della board.
+n_quantization: null
+  # Facoltativo, solo con search.pit.n: auto. Nome di conf/quantization/ del probe da cui
+  # prendere N; null = la quantizzazione della cella. Fissarlo (es. int8) da' lo stesso
+  # modello potato a tutte le precisioni, invece di una ricerca per precisione.
+
+search:
+  # Solo method: pit. Argomenti di PITYOLO di yolopit: quelli di model.train() di Ultralytics
+  # piu' i gruppi pit, nas, regularizer. Non mettere `data` (arriva da dataset.yaml), `project`
+  # e `name` (li decide la cache). `imgsz`, se manca, e' train.imgsz. Le MAC e i target sono
+  # calcolati a model.imgsz (la risoluzione di deploy).
+  epochs: 30
+  batch: 64
+  workers: 12
+    # Intero. Processi del dataloader. Con `cache` (ram | disk | false) resta fuori dalla
+    # search_key: cambiano solo come si caricano i dati.
+  optimizer: SGD
+    # Pesi. Qualsiasi optimizer di Ultralytics, anche auto: le maschere hanno il loro.
+  lr0: 0.001
+  lrf: 0.01
+  warmup_epochs: 0
+    # Il modello di partenza e' gia' allenato: warmup sconsigliato (yolopit avvisa).
+  seed: 42
+  patience: 100
+    # Epoche senza miglioramento prima dello stop anticipato. 0 lo disattiva. Con valore >= epochs
+    # niente early stopping (la mAP scende per costruzione mentre PIT pota).
+  close_mosaic: 20
+    # Intero. Epoche finali senza mosaic augmentation (mosaic a 0).
+  cache: disk
+    # ram | disk | false. Dove tenere in cache le immagini. Fuori dalla search_key, come workers.
+  pit:
+    # Spazio di ricerca.
+    n: 16
+      # Intero, oppure `auto`: N dal probe (stage=probe) per board e precisione della config,
+      # con il backend di strategy.probe.backend. Entra nella chiave il valore misurato, non la board.
+    remainder: true
+      # true | false. Con C non multiplo di N tiene un blocco da C % N, potato per primo.
+    warmup_epochs: 0
+      # Epoche con le maschere ferme prima della ricerca.
+    ema: false
+      # true | false. EMA dei pesi durante la ricerca (spenta: si valida il modello corrente).
+    select: last
+      # best | last. Checkpoint della ricerca da cui si taglia la rete: la migliore mAP entro il
+      # budget o l'ultima epoca.
+    temperature: 0.1
+      # null | numero > 0. T0 delle maschere soft nel forward di training: la maschera di un blocco
+      # e' sigmoid((|alpha| - 0,5)/T), T scende da T0 a 0,001, ultime 3 epoche nette. Costo,
+      # validazione ed export restano netti. null: maschere nette (soglia) per tutta la ricerca.
+    discrete_cost: true
+      # true | false. DUCCIO sul costo delle maschere binarizzate (come l'export) invece che su
+      # quello soft: con il costo soft e N piccolo la rete resta sopra il target.
+    open_detect: false
+      # Facoltativo, non nei config (cambierebbe la chiave di tutte le ricerche): si accende con
+      # +strategy.search.pit.open_detect=true. true: PIT pota anche le conv della testa Detect (ramo
+      # one2one nel costo, one2many solo allenato); serve una LUT con le famiglie della testa
+      # (target.lut_dir=artifacts/lut/rpi5_detect, scripts/build_lut.sh --testa). Esplorazione: non ha dato il guadagno atteso.
+    trace_imgsz: 640
+      # Facoltativo. Risoluzione dei costi; se manca, model.imgsz.
+    latency:
+      # Facoltativo. Aggiunge il costo `latency` (ms sul Raspberry Pi 5, yolopit.latency): C_arch +
+      # somma per famiglia di a_f * LUT_f. Con questo n va messo a 2, il passo della LUT. Nella
+      # search_key entra l'hash dei file di LUT e fit.
+      arch: null
+        # Chiave di C_ms nel fit, w<larghezza>_<profondita'>. null: ricavata dal modello.
+      estimator: smooth
+        # lut | smooth | secant | best: la pendenza per il gradiente (il valore e' sempre la LUT).
+      lut_dir: artifacts/lut/rpi5
+        # Cartella dei lut_<famiglia>.csv (scripts/build_lut.sh), relativa alla root del progetto.
+        # null: quella dentro yolopit (yolopit/data/rpi5).
+      fit: artifacts/lut/rpi5/fit.json
+        # fit.json (C_ms, a), relativo alla root del progetto. null: quello dentro yolopit.
+  nas:
+    # Optimizer e scheduler delle maschere, separati da quelli dei pesi.
+    optimizer: AdamW
+      # AdamW | Adam | SGD
+    lr0: 0.01
+    lrf: 1.0
+      # lr finale = lr0 * lrf; 1.0 -> costante.
+    cos_lr: false
+    weight_decay: 0.0
+  regularizer:
+    # Il termine di costo nella loss. Costi del modello INTERO: ops = MAC, params.
+    mode: duccio
+      # standard | duccio
+    lambda:
+      # Solo mode: standard. Peso di ogni costo (come frazione del valore iniziale).
+      ops: 1.0
+      params: 0.0
+    target:
+      # Solo mode: duccio. Budget per costo, assoluto (1.2G, 800M, 2e6) o in % del modello
+      # di partenza. Sotto il minimo raggiungibile la ricerca si ferma con un errore.
+      ops: 50%
+      params: 1.5M
+      latency: 40
+        # ms, solo con pit.latency.
+    strength: 1.0
+      # Solo mode: duccio. Moltiplica la forza che DUCCIO ricava dalla loss iniziale. A 1 il costo
+      # pesa all'inizio quanto la loss di detection e le maschere possono fermarsi sopra il target.

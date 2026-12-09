@@ -8,7 +8,7 @@ Dataset: uno solo per training, pruning, fine-tuning e misure, **VEDETTA**, cost
 README). Piano e documentazione in [`docs/`](#documentazione).
 
 Un solo entry point, `run.py`, con configurazione [Hydra](https://hydra.cc): ogni asse è un
-gruppo in `conf/`, ogni campo è documentato in [`docs/config/`](docs/config/).
+gruppo in `conf/`, ogni campo è documentato in [`lab/config_doc/`](lab/config_doc/).
 
 ## Installazione
 
@@ -192,7 +192,7 @@ tutto è un override Hydra.
 
 - **ricette** (`lab/ricette/<nome>.ricetta`): step e override pronti. Prima riga `# descrizione`, poi `step a b c`
   e una riga `set chiave=valore` per override. Si salvano anche dal launcher.
-- **step, modello, profilo, parametri**: una catena costruita a mano, con l'help di ogni campo da `docs/config/`.
+- **step, modello, profilo, parametri**: una catena costruita a mano, con l'help di ogni campo da `lab/config_doc/`.
 - **predict**: detector, Kalman o tracker con crop dal vivo su video o sequenze (`tools/predict_video.py`); i modelli
   sono i `best.pt` in `artifacts/weights/` e `artifacts/finetune/`, più i pesi esterni in `artifacts/weights/test-*/`.
 - **storico**: i run lanciati, con log, esito, rilancio e stop. I log vanno in `runs/`.
@@ -272,7 +272,7 @@ docs/         piano e documentazione (sotto)
 | [`docs/stimatore-latenza.md`](docs/stimatore-latenza.md) | lo stimatore di latenza del Pi (LUT e fit), con una sintesi divulgativa in fondo |
 | [`docs/tracker.md`](docs/tracker.md) | il tracker con Kalman e crop |
 | [`docs/tools.md`](docs/tools.md) | opzioni e output dei tool in `tools/` |
-| [`docs/config/`](docs/config/) | riferimento di ogni campo di configurazione, per gruppo (usato anche dal launcher) |
+| [`lab/config_doc/`](lab/config_doc/) | riferimento di ogni campo di configurazione, per gruppo (usato anche dal launcher) |
 
 ## Test
 
