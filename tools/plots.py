@@ -56,3 +56,14 @@ def save(fig, path: Path, pdf: bool = True) -> Path:
         fig.savefig(path.with_suffix(f".{ext}"))
     plt.close(fig)
     return path.with_suffix(".png")
+
+
+# --- figure della tesi rigenerate il 09/12/2026 (tesi.mplstyle): 5,8 in, 8/7 pt, virgola decimale ---------------------
+TESI_STYLE = Path(__file__).with_name("tesi.mplstyle")
+TESI_W = 5.8
+PAL = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+
+
+def dec(v, _=None) -> str:
+    """Numero con virgola decimale e spazio fine fra le migliaia (formattatore degli assi)."""
+    return f"{v:,.10f}".rstrip("0").rstrip(".").replace(",", " ").replace(".", ",")

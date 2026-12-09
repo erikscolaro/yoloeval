@@ -30,13 +30,13 @@ def _style():
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    from tools.plots import STYLE
-    plt.style.use(STYLE)
+    from tools.plots import TESI_STYLE
+    plt.style.use(TESI_STYLE)
     return plt
 
 
 def _panel(ax, letter: str, text: str):
-    ax.set_title(f"({letter}) {text}", loc="left", fontsize=9)
+    ax.set_title(f"({letter}) {text}", loc="left")
 
 
 CIN, COUT = "$c_\\mathrm{in}$", "$c_\\mathrm{out}$"
@@ -64,12 +64,18 @@ def _edges(v):
     return np.r_[2 * v[0] - mid[0], mid, 2 * v[-1] - mid[-1]]
 
 
+def _cmap():
+    """Light yellow (fast) to dark blue (slow): monotone in lightness, readable in grey."""
+    from matplotlib.colors import LinearSegmentedColormap
+    return LinearSegmentedColormap.from_list("tesi", [(0, "#f7d54a"), (0.4, "#a8d8b0"), (0.7, "#3f8fe0"), (1, "#0e3d7e")])
+
+
 def _draw(ax, f: str, norm):
     """Heatmap c_in x c_out; the stem (c_in fixed at 3) is a one-row strip on the same colour scale."""
     from matplotlib.ticker import MaxNLocator
     cis, cos, M = _lut(f)
     ax.grid(False)
-    im = ax.pcolormesh(_edges(cos), _edges(cis), M, norm=norm, cmap="viridis", rasterized=True)
+    im = ax.pcolormesh(_edges(cos), _edges(cis), M, norm=norm, cmap=_cmap(), rasterized=True)
     ax.xaxis.set_major_locator(MaxNLocator(3, integer=True))
     ax.yaxis.set_major_locator(MaxNLocator(3, integer=True) if len(cis) > 1 else plt_fixed(cis))
     return im
@@ -94,14 +100,14 @@ def _ms_colorbar(fig, im, **kw):
     cb.ax.yaxis.set_major_locator(FixedLocator([t for t in (0.01, 0.03, 0.1, 0.3, 1, 3, 10) if lo <= t <= hi]))
     cb.ax.yaxis.set_major_formatter(FuncFormatter(lambda t, _: f"{t:g}".replace(".", ",")))
     cb.ax.yaxis.set_minor_formatter(FuncFormatter(lambda *_: ""))
-    cb.set_label("latenza mediana in ms")
+    cb.set_label("Latenza mediana (ms)")
     return cb
 
 
 def lut():
     plt = _style()
     from matplotlib.colors import LogNorm
-    from tools.plots import HALF, WIDTH, save
+    from tools.plots import HALF, TESI_W, save
     fams = [f for f in run.FAMILIES if (RES / f"lut_{f}.csv").exists()]
     if not fams:
         sys.exit("nessuna results/lut_<famiglia>.csv: prima python analyze.py")
@@ -115,19 +121,19 @@ def lut():
     kinds = sorted({run.FAMILIES[f][:2] for f in fams})
     sides = sorted({run.FAMILIES[f][2] for f in fams})
     norm = LogNorm(min(np.nanmin(_lut(f)[2]) for f in fams), max(np.nanmax(_lut(f)[2]) for f in fams))
-    fig, axs = plt.subplots(len(kinds), len(sides), figsize=(WIDTH, 0.6 * WIDTH), squeeze=False)
+    fig, axs = plt.subplots(len(kinds), len(sides), figsize=(TESI_W, 0.58 * TESI_W), squeeze=False)
     im = None
     for f in fams:
         k, st, hw, _ = run.FAMILIES[f]
         r, c = kinds.index((k, st)), sides.index(hw)
         ax = axs[r, c]
         im = _draw(ax, f, norm)
-        ax.set_title(f"{hw}×{hw}", fontsize=8)
+        ax.set_title(f"{hw}×{hw}")
     for ax in axs.flat:
         if not ax.has_data():
             ax.axis("off")
     for (k, st), ax in zip(kinds, axs[:, 0]):
-        ax.set_ylabel(f"{k}×{k} s{st}\n{CIN}")
+        ax.set_ylabel(f"{k}×{k}, stride {st}\n{CIN}")  # in clear, not the code-like "1x1 s1"
     for c in range(len(sides)):                         # x label on the lowest panel of each column
         col = [ax for ax in axs[:, c] if ax.has_data()]
         col[-1].set_xlabel(COUT)

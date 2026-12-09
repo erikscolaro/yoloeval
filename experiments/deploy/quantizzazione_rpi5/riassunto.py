@@ -16,15 +16,18 @@ import matplotlib.pyplot as plt
 
 R = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(R))
-from tools.plots import _P, STYLE, WIDTH, save  # noqa: E402
+from tools.plots import PAL, TESI_STYLE, TESI_W, dec, save  # noqa: E402
 
-COL = [_P[0], _P[2], _P[1], _P[6], _P[6]]  # fp32, fp16, int8 NNCF, onnxruntime parziale e completo (tratteggiato)
+COL = [PAL[0], PAL[2], PAL[1], PAL[6], PAL[6]]  # fp32, fp16, int8 NNCF, onnxruntime parziale (pieno) e completo (vuoto)
 
 D = Path(__file__).resolve().parent / "results"
 SIGLA = {0.125: "P-", 0.25: "N-", 0.5: "S-"}
 VARIANTI = [("fp32", "openvino", "OpenVINO fp32"), ("fp16", "openvino", "OpenVINO fp16"),
             ("int8", "openvino", "OpenVINO int8 (NNCF)"), ("int8", "onnxruntime", "onnxruntime int8 parziale"),
             ("int8_full", "onnxruntime", "onnxruntime int8 completo")]
+
+
+LEGENDA = ["OpenVINO fp32", "OpenVINO fp16", "OpenVINO int8", "onnxruntime parziale", "onnxruntime completo"]  # figura, corte
 
 
 def num(x, f="{:.1f}"):
@@ -81,10 +84,10 @@ def main():
 
 
 def figura(celle):
-    """Latenza (sinistra) e mAP50-95 (destra) per variante, modelli affiancati, solo 640x640."""
-    plt.style.use(STYLE)
+    """Latenza (a) e mAP50-95 (b) per variante, modelli affiancati, solo 640x640. Pieno = parziale, vuoto = completo."""
+    plt.style.use(TESI_STYLE)
     mods = [m for m in ("P-", "N-", "S-") if (m, "640", "fp16", "openvino") in celle]
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(WIDTH, 2.6))
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(TESI_W, 2.5))
     w = 0.8 / len(VARIANTI)
     for i, (q, b, nome) in enumerate(VARIANTI):
         lat, mp, xs = [], [], []
@@ -96,26 +99,24 @@ def figura(celle):
                 mp.append(c["map"] if c["map"] is not None else float("nan"))
         col = COL[i]
         full = q == "int8_full"
-        a1.bar(xs, lat, w, label=nome, color="white" if full else col, hatch="////" if full else None,
-               edgecolor=col, linewidth=0.8 if full else 0.3)
-        a2.plot(xs, mp, "D" if full else "o", color=col, mfc="white" if full else col, ms=5)  # l'asse non parte da 0
+        a1.bar(xs, lat, w, label=LEGENDA[i], color="white" if full else col, edgecolor=col, linewidth=1.3 if full else 0.3)
+        a2.plot(xs, mp, "D" if full else "o", color=col, mfc="white" if full else col, mew=1.3, ms=5)  # l'asse non parte da 0
         for j, m in enumerate(mods):   # celle senza misura: il Pi si riavviava (onnxruntime su N- e S-)
             c = celle.get((m, "640", q, b))
             if not c or not c["lat"]:
-                a1.text(j + (i - 2) * w, 3, "×", ha="center", va="bottom", fontsize=7, color="0.4")
-    for ax, lab in ((a1, "Latenza (ms)"), (a2, "mAP50-95")):
+                a1.text(j + (i - 2) * w, 3, "×", ha="center", va="bottom", fontsize=8, color="#666666")
+    for ax, lab, tit in ((a1, "Latenza (ms)", "(a) Latenza"), (a2, "mAP50-95", "(b) Accuratezza")):
         ax.set_xticks(range(len(mods)), mods)
         ax.set_ylabel(lab)
-        ax.yaxis.set_major_formatter(lambda v, _: num(v, "{:g}"))
+        ax.set_title(tit)
+        ax.yaxis.set_major_formatter(dec if ax is a1 else (lambda v, _: f"{v:.2f}".replace(".", ",")))
         ax.grid(axis="x", visible=False)
-    a1.axhline(30.3, color="0.4", lw=0.8, ls="--", label="budget del modello (30,3 ms)")
-    for ax in (a1, a2):
         ax.set_xlim(-0.5, len(mods) - 0.5)
+    a1.axhline(30.3, color="#666666", lw=1.0, ls="--")
+    a1.text(len(mods) - 0.52, 33, "budget", ha="right", va="bottom", fontsize=7, color="#666666")
     a2.margins(y=0.25)
     h, lab = a1.get_legend_handles_labels()
-    h.append(plt.Line2D([], [], ls="none", marker="$×$", color="0.4"))
-    lab.append("misura assente (onnxruntime riavvia il Pi)")
-    fig.legend(h, lab, loc="outside lower center", ncol=3, fontsize=7)
+    fig.legend(h, lab, loc="outside lower center", ncol=len(h), handlelength=1.2, columnspacing=1.0)
     save(fig, D / "quantizzazione")
 
 

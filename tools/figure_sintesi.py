@@ -1,4 +1,4 @@
-"""Figure di sintesi del blocco 1 (docs/NEW_MASTERPLAN.md, sezione 13), una per dispositivo, a piccoli multipli:
+"""Figure di sintesi del blocco 1 (masterplan, in docs/archivio_md.tar.gz, sezione 13), una per dispositivo, a piccoli multipli:
 righe = precisione (fp16, int8), colonne = profondità (101, 126, 170 conv), in ogni pannello la griglia
 discreta larghezza × ingresso: i ritagli quadrati del tracking (128, 256, 512) e la camera 16:9 (480p, 720p,
 1080p), in ordine di pixel.
@@ -27,7 +27,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tools.figure_griglia import LETTERA  # noqa: E402
-from tools.plots import STYLE, WIDTH, save  # noqa: E402
+from tools.plots import STYLE, TESI_STYLE, TESI_W, WIDTH, save  # noqa: E402
 
 # --- valori ammessi (sezione 4 del masterplan) --------------------------------------------------------------------
 WL = np.array([0.0625, 0.09375, 0.125, 0.1875, 0.25, 0.375, 0.5, 0.75, 1.0])
@@ -35,7 +35,7 @@ RL = ["crop128", "crop256", "crop512", "640", "480p", "720p", "1080p"]  # in ord
 RPIX = {"crop128": (128, 128), "crop256": (256, 256), "crop512": (512, 512),  # ritagli quadrati del tracking
         "640": (640, 640),  # scala del training
         "480p": (864, 480), "720p": (1280, 736), "1080p": (1920, 1088)}  # ingresso del modello, multipli di 32
-RLAB = {"crop128": "128²", "crop256": "256²", "crop512": "512²", "640": "640²"}  # etichetta sull'asse, se diversa dal nome
+RLAB = {"crop128": "128×128", "crop256": "256×256", "crop512": "512×512", "640": "640×640"}  # etichetta sull'asse, se diversa dal nome
 DEPTHS = ["D101", "D126", "D170"]  # profondità = numero di conv (masterplan, sezione 4)
 PRECS = ["fp16", "int8"]
 
@@ -126,7 +126,7 @@ def _frame():
 
 def _frame_tesi():
     """Una precisione: le profondità una sotto l'altra, 9 caselle larghe per riga, così i numeri stanno a 7 pt."""
-    fig, axv = plt.subplots(len(DEPTHS), 1, figsize=(WIDTH, 0.35 + len(DEPTHS) * (0.25 + 0.2 * len(RL))), sharex=True)
+    fig, axv = plt.subplots(len(DEPTHS), 1, figsize=(TESI_W, 0.5 + len(DEPTHS) * (0.16 + 0.14 * len(RL))), sharex=True)
     for j, (ax, d) in enumerate(zip(axv, DEPTHS)):
         ax.grid(False)
         ax.set_xlim(-0.6, len(WL) - 0.4); ax.set_ylim(-0.6, len(RL) - 0.4)
@@ -135,8 +135,8 @@ def _frame_tesi():
         ax.tick_params(length=0, colors=MUTED)
         for sp in ax.spines.values():
             sp.set_visible(False)
-        ax.set_title(f"{d[1:]} strati", loc="left", fontsize=8)
-    axv[-1].set_xlabel("Larghezza (modello)", fontsize=7)
+        ax.set_title(f"({'abc'[j]}) {d[1:]} strati", loc="left", fontsize=8)
+    axv[-1].set_xlabel("Larghezza (modello)", fontsize=8)
     return fig, np.array([axv])
 
 
@@ -175,14 +175,15 @@ def _header(fig, handles, labels, title, ncol):
 
 
 def _ms(t):
-    """Latenza nella casella: intera da 10 ms in su, un decimale sotto."""
-    return _num(t, "{:.0f}" if t >= 9.95 else "{:.1f}")
+    """Latenza nella casella: intera da 10 ms in su, un decimale sotto; spazio fine fra le migliaia nella tesi."""
+    s = _num(t, "{:.0f}" if t >= 9.95 else "{:.1f}")
+    return f"{s[0]}\u2009{s[1:]}" if TESI and len(s) == 4 and s.isdigit() else s
 
 
-def _box(ax, b, a, fill, edge="none"):
+def _box(ax, b, a, fill, edge="none", lw=0.6):
     """Casella della griglia, angoli arrotondati."""
     ax.add_patch(matplotlib.patches.FancyBboxPatch((b - 0.42, a - 0.42), 0.84, 0.84, facecolor=fill, edgecolor=edge,
-                                                   linewidth=0.6, boxstyle="round,pad=0,rounding_size=0.15"))
+                                                   linewidth=lw, boxstyle="round,pad=0,rounding_size=0.1"))
 
 
 def budget_per_ingresso(jsonl):
@@ -199,7 +200,8 @@ def budget_per_ingresso(jsonl):
 def figura_a(out, device, dettaglio=False, misure=None, titolo=True, budget=None):
     """`misure` da `lat_misurate`: le configurazioni non ancora misurate sono caselle vuote. Senza, dati di esempio.
     `budget` da `budget_per_ingresso`: un budget per ingresso, e la legenda non ha piu' una soglia in ms."""
-    fills = ["#cfeee0", "#fbe7b8", "#eeeeee"]
+    # tesi: blu pieno sotto il budget, bianco con bordo e numero in grassetto entro il 5 %, grigio sopra (leggibile in grigio)
+    fills = ["#9cc6f5", "white", "#efefef"] if TESI else ["#cfeee0", "#fbe7b8", "#eeeeee"]
     fig, axs = _frame()
     for i, j, q, d, a, r, b, w in _cells():
         t = lat(w, r, d, q) if misure is None else misure.get((w, r, d, q))
@@ -208,14 +210,15 @@ def figura_a(out, device, dettaglio=False, misure=None, titolo=True, budget=None
             continue
         B = budget[r] if budget else BUDGET
         k = 0 if t <= (1 - A_PELO) * B else 1 if t <= (1 + A_PELO) * B else 2
-        _box(axs[i, j], b, a, fills[k])
+        _box(axs[i, j], b, a, fills[k], *((INK, 1.0) if TESI and k == 1 else ()))
         if dettaglio:
-            axs[i, j].text(b, a, _ms(t), fontsize=7 if TESI else 4.5, color=INK, ha="center", va="center")
-    h = [plt.Rectangle((0, 0), 1, 1, facecolor=c, edgecolor="none") for c in fills]
+            axs[i, j].text(b, a, _ms(t), fontsize=7 if TESI else 4.5, color=INK, ha="center", va="center",
+                           fontweight="bold" if TESI and k == 1 else "normal")
+    h = [plt.Rectangle((0, 0), 1, 1, facecolor=c, edgecolor=INK if TESI and c == "white" else "none", lw=0.8) for c in fills]
     lo, hi = _num((1 - A_PELO) * BUDGET, "{:.1f}"), _num((1 + A_PELO) * BUDGET, "{:.1f}")
     labels = [f"≤ {lo} ms", f"{_ms(BUDGET)} ms ±{A_PELO:.0%}", f"> {hi} ms"]
     if budget:
-        labels = ["Entro il budget", f"Nel budget ±{A_PELO:.0%}".replace("%", "\u2009%" if TESI else "%"), "Oltre il budget"]
+        labels = ["Sotto il budget", f"Entro il {A_PELO:.0%} dal budget".replace("%", "\u2009%" if TESI else "%"), "Oltre il budget"]
     if misure is not None and any(misure.get((w, r, d, q)) is None for _, _, q, d, _, r, _, w in _cells()):
         h.append(plt.Rectangle((0, 0), 1, 1, facecolor="white", edgecolor=GRID))
         labels.append("Non misurato")
@@ -310,7 +313,7 @@ if __name__ == "__main__":
     ap.add_argument("--tesi", action="store_true", help="senza titolo, per la tesi (lo dice la didascalia)")
     args = ap.parse_args()
     PRECS, RL, TESI = args.precisioni, args.risoluzioni, args.tesi
-    plt.style.use(STYLE)
+    plt.style.use(TESI_STYLE if TESI else STYLE)
     out = args.out
     if args.risultati:
         misure = lat_misurate(args.risultati, args.board)

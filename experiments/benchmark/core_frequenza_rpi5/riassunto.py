@@ -17,7 +17,7 @@ import matplotlib.pyplot as plt
 
 R = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(R))
-from tools.plots import _P, STYLE, WIDTH, save  # noqa: E402
+from tools.plots import PAL, TESI_STYLE, TESI_W, dec, save  # noqa: E402
 
 D = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent / "results"
 SIGLA = {0.125: "P-", 0.5: "S-"}
@@ -78,27 +78,29 @@ def main():
 
 
 def figura(L):
-    """Latenza in funzione dei core, una linea per frequenza, un pannello per caso."""
-    plt.style.use(STYLE)
+    """Latenza in funzione dei core, una linea per frequenza, un pannello per caso; asse y logaritmico e uguale nei
+    pannelli, cosi' il budget (30,3 ms, disegnato in ogni pannello) resta leggibile anche a 680 ms."""
+    plt.style.use(TESI_STYLE)
     casi = [c for c in CASI if any(k[:2] == c[:2] for k in L)]
-    fig, axs = plt.subplots(1, len(casi), figsize=(WIDTH, 2.4), squeeze=False)
-    for ax, (mod, dep, nome) in zip(axs[0], casi):
-        for i, g in enumerate((1.5, 2.0, 2.4)):
+    fig, axs = plt.subplots(1, len(casi), figsize=(TESI_W, 2.4), squeeze=False, sharey=True)
+    for k, (ax, (mod, dep, nome)) in enumerate(zip(axs[0], casi)):
+        for i, g in enumerate((1.5, 2.0, 2.4)):  # marcatore e pieno/vuoto distinguono le frequenze anche in grigio
             xs = [c for c in (1, 2, 4) if (mod, dep, c, g) in L]
-            ax.plot(xs, [L[(mod, dep, c, g)] for c in xs], "o-", color=_P[i], ms=3.5, lw=1.2,
-                    label=f"{num(g)} GHz")
-        if dep == "640":
-            ax.axhline(BUDGET, color="0.4", lw=0.8, ls="--", label="budget del modello (30,3 ms)")
+            ax.plot(xs, [L[(mod, dep, c, g)] for c in xs], "osv"[i] + "-", color=PAL[i], ms=5, mew=1.3,
+                    mfc="white" if i == 1 else PAL[i], label=f"{num(g)} GHz")
+        ax.axhline(BUDGET, color="#666666", lw=1.0, ls="--", label="Budget del modello")
         ax.set_xscale("log", base=2)
+        ax.set_yscale("log")
         ax.set_xticks([1, 2, 4], ["1", "2", "4"])
+        ax.set_yticks([20, 50, 100, 200, 500], ["20", "50", "100", "200", "500"])
         ax.minorticks_off()
+        ax.set_xlim(0.8, 5)
+        ax.set_ylim(18, 800)
         ax.set_xlabel("Core")
-        ax.set_title(nome.replace("$\\times$", "×").replace("$", "").replace("\\times", "×"), fontsize=8)
-        ax.yaxis.set_major_formatter(lambda v, _: num(v, "{:g}"))
-        ax.set_ylim(0, None)
+        ax.set_title(f"({'abc'[k]}) " + nome.replace("$\\times$", "×").replace("$", "").replace("\\times", "×"))
     axs[0][0].set_ylabel("Latenza (ms)")
     h, lab = axs[0][0].get_legend_handles_labels()
-    fig.legend(h, lab, loc="outside lower center", ncol=4, fontsize=7)
+    fig.legend(h, lab, loc="outside lower center", ncol=4)
     save(fig, D / "core_frequenza")
 
 
