@@ -1,0 +1,2 @@
+# il deploy: P- in SCAN a 640, S- sul crop 256, parametri di Optuna con F2 sui droni; maschera accesa
+PESI_SCAN/best.pt --kalman-crop --max-crops 1 --track-model PESI_TRACK/best.pt --preset experiments/tracking/taratura_kalman_crop/results/kalman_crop_f2_val.json --maschera-scan

@@ -1,0 +1,2 @@
+# S- da solo sul fotogramma a 640, conf 0,25, nessun tracker
+PESI_TRACK/best.pt --conf 0.25
