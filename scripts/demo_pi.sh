@@ -9,8 +9,7 @@
 #   scripts/demo_pi.sh fine                           chiude la demo e spegne il desktop: il Pi torna libero per i benchmark
 #   scripts/demo_pi.sh oc on|off|stato                overclock per un avvio (scripts/rpi5_oc.sh)
 # MODO: f2 (default, il deploy), f1 (prova 840), e f2-maschera, f1-maschera (in SCAN solo box sopra la F1 per classe di P-).
-# Di default rescan=0 (niente SCAN periodico) e vote=0.95 (classe stabile), tolti con DEMO_DEFAULT= (vuota) per avere
-# i parametri tarati come sulla workstation; k=v cambia un parametro (es. min_hits=2).
+# Parametri di Optuna cosi' come sono, come sulla workstation; k=v cambia un parametro (es. rescan=0 vote=0.95).
 # Ogni avvio copia sul Pi programma, modelli, parametri e i video nuovi (~/bench/demo, ~/Videos/demo e demo640) e tiene il
 # lock del Pi (runs/.pi.lock) finche' la demo e' aperta. Tasti nella finestra: spazio pausa, n video dopo, m maschera, q esce.
 set -euo pipefail
@@ -37,7 +36,7 @@ k, t, c = applica_par(*preset(sys.argv[1]), sys.argv[5:])
 m = {c: v[0] for c, v in json.load(open(sys.argv[3]))["per_classe"].items()}
 json.dump({"kalman": asdict(k), "track": t, "crop": c, "maschera": m, "maschera_on": sys.argv[4] == "1"},
           open(sys.argv[2], "w"), indent=1)' \
-      "${PRESET[$pr]}" "$t/parametri_$modo.json" "$SOGLIE" "$on" ${DEMO_DEFAULT-rescan=0 vote=0.95} "$@"
+      "${PRESET[$pr]}" "$t/parametri_$modo.json" "$SOGLIE" "$on" "$@"
     printf '[Desktop Entry]\nType=Application\nName=Demo %s\nComment=Tracker Kalman con crop, %s\nExec=%s/avvia.sh %s\nIcon=video-display\nTerminal=false\nCategories=AudioVideo;\n' \
       "$modo" "$modo" "$R" "$modo" > "$t/demo-$modo.desktop"
   done

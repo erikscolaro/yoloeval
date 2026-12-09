@@ -279,12 +279,12 @@ def un_video(model, src: Path, a) -> int:
 
     tr, ct = nuovi()
     scie = {}                                        # id -> [(centro predetto, centro aggiornato)], per la scia
-    soglie = None                                    # --maschera-scan: soglia F1 per classe di P-, solo per il disegno
-    if a.maschera_scan and ct:
-        f = Path(a.model).parent / "soglie_f1_val.json" if a.maschera_scan == "auto" else Path(a.maschera_scan)
+    soglie = None                                    # maschera: soglia F1 per classe di P-, solo per il disegno (tasto m)
+    f = Path(a.maschera_scan) if a.maschera_scan not in (None, "auto") else Path(a.model).parent / "soglie_f1_val.json"
+    if ct and f.exists():                            # con kalman-crop sempre disponibile; --maschera-scan la fa partire accesa
         pc = json.loads(f.read_text())["per_classe"]
         soglie = np.array([pc[model.names[i]][0] for i in range(len(model.names))])
-        UI.maschera = True
+        UI.maschera = bool(a.maschera_scan)
     drone = next((i for i, n in model.names.items() if n == "drone"), None)
     serie, n_fot, pausa, passo = {}, int(cap.get(cv2.CAP_PROP_FRAME_COUNT)), False, False
     if a.show:
@@ -427,7 +427,8 @@ def main():
     p.add_argument("--track-model", help="kalman-crop: modello per i crop in TRACK (MODELLO.pt resta per lo SCAN)")
     p.add_argument("--maschera-scan", nargs="?", const="auto", metavar="SOGLIE.json",
                    help="kalman-crop, solo grafica: nei fotogrammi SCAN nasconde track e box sotto la soglia F1 per classe del "
-                        "modello dello SCAN (soglie_f1_val.json accanto ai pesi; tools/curva_fbeta.py --soglie). Tasto m")
+                        "modello dello SCAN (soglie_f1_val.json accanto ai pesi; tools/curva_fbeta.py --soglie). Parte accesa; senza "
+                        "l'opzione parte spenta e si accende con il tasto m se le soglie ci sono")
     p.add_argument("--preset", help="risultati di Optuna con i parametri tarati (vedi in testa)")
     p.add_argument("--par", action="append", metavar="CHIAVE=VALORE",
                    help="parametro del tracker (Kalman, hi_track, lo_track, k, ctx, fill, rescan, max_side), vince sul preset")

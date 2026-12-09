@@ -653,7 +653,7 @@ sul_pi() {  # sul_pi ARGOMENTI DI predict_video: la stessa ricetta sul Pi con sc
   ((ok)) || { wt --msgbox "Sul Pi gira solo kalman-crop con P- in SCAN, S- sul crop 256 e il preset F2 o F1 di taratura_kalman_crop: questa ricetta no."; return; }
   [[ $a == *" --maschera-scan "* ]] && modo+=-maschera
   set -- $a; while (($#)); do [[ $1 == --par ]] && kv+=("$2"); shift; done
-  lancia demo-pi "DEMO_DEFAULT= scripts/demo_pi.sh avvia $modo ${kv[*]}"   # DEMO_DEFAULT vuota: niente vote=0.95 della demo
+  lancia demo-pi "scripts/demo_pi.sh avvia $modo ${kv[*]}"
 }
 par_args() { local e; for e in "${PAR_OVR[@]}"; do printf ' --par %s' "$e"; done; }
 scegli_conf() {  # scegli_conf CARTELLA_PESI: soglia dal menu, con le consigliate (F1 massimo sul val) del modello
@@ -671,7 +671,7 @@ for k, n in (("tutte", "F1 massimo, media delle classi"), ("drone", "F1 massimo 
 }
 demo_pi() {  # demo sul Pi (scripts/demo_pi.sh): parametri del tracker, avvia, spegni, overclock
   local x P=experiments/tracking/taratura_kalman_crop/results/kalman_crop_f2_val.json
-  PAR_OVR=(rescan=0 vote=0.95)   # sul Pi niente SCAN periodico, classe della traccia stabile
+  PAR_OVR=()   # parametri di Optuna; si cambiano a mano dalla voce parametri
   while true; do
     x=$(wt --menu "Demo sul Raspberry Pi 5: Kalman con crop tarato (P- in SCAN a 640, S- su crop 256), OpenVINO fp16 4 core, video in ~/Videos/demo, finestra sul monitor HDMI del Pi (o VNC). Tasti: spazio pausa, n video dopo, q esce." 0 0 0 \
         "" "finestra su questo PC (il Pi manda solo i metadati, gira senza desktop)" \
