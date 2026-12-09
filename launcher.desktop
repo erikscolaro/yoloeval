@@ -2,7 +2,7 @@
 Type=Application
 Name=yoloeval launcher
 Comment=Menu della pipeline (lab/launcher)
-Exec=/home/scolaroe/Desktop/yoloeval/lab/launcher
+Exec=gnome-terminal --maximize --working-directory=/home/scolaroe/Desktop/yoloeval -- /home/scolaroe/Desktop/yoloeval/lab/launcher
 Path=/home/scolaroe/Desktop/yoloeval
-Terminal=true
+Terminal=false
 Icon=utilities-terminal

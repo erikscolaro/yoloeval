@@ -72,7 +72,23 @@ wt() {
       shift 3; [[ $mode == --checklist ]] && step=3
       while (($#)); do tags+=("$1"); descs+=("$2"); [[ $step == 3 ]] && on+=("$3"); shift $step; done
       n=${#tags[@]}
-      local tw=12; for i in "${tags[@]}"; do ((${#i} > tw)) && tw=${#i}; done; ((tw > 40)) && tw=40
+      local tw=12; for i in "${tags[@]}"; do ((${#i} > tw)) && tw=${#i}; done; (( tw > $(tput cols) / 2 )) && tw=$(( $(tput cols) / 2 ))
+      local fd=() cw=() f c x u   # descrizioni con campi separati da tab: allineate in colonna, numeri a destra
+      for ((i = 0; i < n; i++)); do
+        [[ ${descs[i]} == *$'\t'* ]] || continue
+        IFS=$'\x1f' read -ra f <<<"${descs[i]//$'\t'/$'\x1f'}"
+        for c in "${!f[@]}"; do ((${#f[c]} >= ${cw[c]:-0})) && cw[c]=${#f[c]}; done
+      done
+      for ((i = 0; i < n; i++)); do
+        fd[i]=${descs[i]}; [[ ${descs[i]} == *$'\t'* ]] || continue
+        IFS=$'\x1f' read -ra f <<<"${descs[i]//$'\t'/$'\x1f'}"; x=""
+        for c in "${!f[@]}"; do
+          ((c == ${#f[@]} - 1)) && { x+=${f[c]}; break; }
+          printf -v u '%*s' $((cw[c] - ${#f[c]})) ""   # a mano: printf conta i byte, non i caratteri
+          [[ ${f[c]} =~ ^[0-9.,+-]+$ ]] && x+="$u${f[c]}  " || x+="${f[c]}$u  "
+        done
+        fd[i]=$x
+      done
       while :; do
         vis=()
         for ((i = 0; i < n; i++)); do
@@ -87,17 +103,24 @@ wt() {
         sep() { [[ -z ${tags[vis[$1]]} ]]; }   # la voce visibile $1 e' un separatore
         while ((cur < nv - 1)) && sep "$cur"; do ((cur++)); done
         cols=$(tput cols)
-        rows=$(($(tput lines) - $(printf '%b\n' "$text" | wc -l) - 7)); ((${#GRAPHC[@]} + ${#CHAINS[@]})) && rows=$((rows / 2)); ((rows < 3)) && rows=3
-        ((cur < top)) && top=$cur; ((cur >= top + rows)) && top=$((cur - rows + 1))
+        rows=$(($(tput lines) - $(printf '%b\n' "$text" | wc -l) - 7 - (${#CHAINS[@]} > 0))); ((rows < 3)) && rows=3
+        local h=() used g   # righe a schermo di ogni voce visibile: separatore 2, grafo e catene una in piu'
+        for ((j = 0; j < nv; j++)); do
+          i=${vis[j]}; g=${GRAPHC[i]:-}
+          [[ -z ${tags[i]} ]] && h[j]=2 || h[j]=$((1 + (${#g} > 0 && ${#filt} == 0) + (${#CHAINS[@]} > 0 && ${#filt} == 0 && i < n - 1)))
+        done
+        ((cur < top)) && top=$cur
+        while :; do used=0; for ((j = top; j <= cur && j < nv; j++)); do ((used += h[j])); done; ((used > rows && top < cur)) || break; ((top++)); done
+        local fine=$top; used=0; while ((fine < nv && used + h[fine] <= rows)); do ((used += h[fine], fine++)); done
         { tput clear; printf '\e[1m%s\e[0m\n\n%b\n\n' "$T" "$text"
           if ((${#CHAINS[@]})); then printf '      '; for ((j = 0; j < ${#CHAINS[@]}; j++)); do printf '%s ' "${LETTERE:j:1}"; done; echo; fi
-          for ((j = top; j < nv && j < top + rows; j++)); do
+          for ((j = top; j < fine; j++)); do
             i=${vis[j]}
             [[ -z ${tags[i]} ]] && { printf '\n\e[2m  %s\e[0m\n' "${descs[i]}"; continue; }
             sel="  "; ((j == cur)) && sel="> "
             [[ $step == 3 ]] && { [[ ${on[i]} == ON ]] && sel+="[x] " || sel+="[ ] "; }
             ((j == cur)) && printf '\e[7m'
-            printf "%s%s%-${tw}s  %s\e[0m\n" "$sel" "${GRAPH[i]:+${GRAPH[i]}  }$( ((${#CHAINS[@]})) && catene "$i" nodo)" "${tags[i]}" "${descs[i]:0:$((cols - tw - 10))}"
+            printf "%s%s%-${tw}s  %s\e[0m\n" "$sel" "${GRAPH[i]:+${GRAPH[i]}  }$( ((${#CHAINS[@]})) && catene "$i" nodo)" "${tags[i]}" "${fd[i]:0:$((cols - tw - 10))}"
             [[ -n ${GRAPHC[i]:-} && -z $filt ]] && printf '%*s%s\n' "$((2 + (step == 3 ? 4 : 0)))" "" "${GRAPHC[i]}"
             ((${#CHAINS[@]})) && [[ -z $filt ]] && ((i < n - 1)) && printf '      %s\n' "$(catene "$i" linea)"
           done
@@ -535,7 +558,7 @@ for d in dirs:
     meta = Path(d) / "meta.json"
     mp = json.loads(meta.read_text()).get("metrics", {}).get("map50_95") if meta.exists() else None
     print(f"{'(' + (sigla(m.group()) if m else '?') + ')':7s} {d}")
-    print(f"mAP50-95 {mp:.3f}" if isinstance(mp, float) else "mAP50-95 ?", end=f"  <- consigliato: {nome}\n" if d == cons else "\n")
+    print(f"mAP50-95\t{mp:.3f}" if isinstance(mp, float) else "mAP50-95\t?", end=f"\t<- consigliato: {nome}\n" if d == cons else "\t\n")
 PY
 }
 # Trovate da sole a ogni apertura del menu:
@@ -547,13 +570,13 @@ voci_sorgenti() {  # coppie (tag, descrizione) per wt --menu; tag split/fonte, s
   local sp f n
   for sp in val test; do
     compgen -G "data/tracking/$sp/*/seq.json" >/dev/null || continue
-    while read -r n f; do echo "$sp/$f"; echo "$n sequenze $f del $sp (con label)"; done \
+    while read -r n f; do echo "$sp/$f"; printf '%s\tsequenze %s del %s (con label)\n' "$n" "$f" "$sp"; done \
       < <(grep -ho '"fonte": "[^"]*"' data/tracking/$sp/*/seq.json | cut -d'"' -f4 | sort | uniq -c)
-    echo "$sp/tutte"; echo "tutte le $(ls -d data/tracking/$sp/*/ | wc -l) sequenze del $sp"
+    echo "$sp/tutte"; printf '%s\tsequenze, tutte quelle del %s\n' "$(ls -d data/tracking/$sp/*/ | wc -l)" "$sp"
   done
   for f in data/tracking/video/*/; do
     n=$(ls "$f" | grep -ciE '\.(mp4|avi|mov|mkv|webm|m4v)$'); ((n)) || continue
-    echo "video/$(basename "$f")"; echo "$n video in ${f%/} (senza label: solo da vedere)"
+    echo "video/$(basename "$f")"; printf '%s\tvideo in %s (senza label: solo da vedere)\n' "$n" "${f%/}"
   done
 }
 usa_sorgente() {  # usa_sorgente TAG: SRC_DIR, SRC_FONTE (--fonte, vuoto per tutte e per i video), SRC_STUDIO (preset del Kalman)
@@ -614,7 +637,7 @@ DESC = {"hi": "SCAN: detection sopra hi fanno nascere un track", "lo": "detectio
 b, n = piatto(*base), piatto(*ora)
 for k in DESC:
     f = lambda v: f"{v:.3g}" if isinstance(v, float) else str(v)
-    print(k); print(f"{f(n[k]):>8}{'  *' if f(n[k]) != f(b[k]) else '   '} (tarato {f(b[k])})  {DESC[k]}")
+    print(k); print(f"{f(n[k])}\t{'*' if f(n[k]) != f(b[k]) else ''}\ttarato\t{f(b[k])}\t{DESC[k]}")
 PY
 )
     ((${#voci[@]})) || { wt --msgbox "Parametri non leggibili da $1."; return 1; }
